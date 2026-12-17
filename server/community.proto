@@ -1,0 +1,48 @@
+syntax = "proto3";
+package shining.v1;
+option go_package = "shining.local/server/api";
+import "google/protobuf/struct.proto";
+
+message Login { int32 account = 1; string qq = 2; string invite = 3; }
+message Empty {}
+message Media { string src=1; bool video=2; }
+message Content { int32 id=1; string title=2; string body=3; string zone=4; double ratio=5; string cover=6; repeated Media media=7; }
+message Target { int32 id=1; string kind=2; bool enabled=3; string text=4; }
+message Text { int32 id=1; int32 parent=2; string body=3; repeated Media media=4; }
+message Profile { string name=1; string bio=2; string dept=3; repeated Link links=4; string avatar=5; }
+message Link { string label=1; string url=2; }
+message Settings { map<string,bool> settings=1; map<string,string> privacy=2; repeated string order=3; }
+message Ticket { string kind=1; int32 target=2; int32 post=3; string reason=4; string description=5; repeated Media evidence=6; }
+message Review { int32 id=1; bool approve=2; string reason=3; string duration=4; }
+message Roles { repeated int32 users=1; string role=2; }
+message Group { bool zones=1; string action=2; repeated string names=3; string destination=4; }
+message Website { google.protobuf.Struct site=1; repeated google.protobuf.Struct activities=2; repeated google.protobuf.Struct departments=3; bool draft=4; bool reset=5; }
+message Query {string keyword=1; string zone=2; string sort=3; string cursor=4; int32 limit=5; int32 author=6; double start=7; double end=8;}
+service Community {
+ rpc Snapshot(Empty) returns (google.protobuf.Struct);
+ rpc Feed(Query) returns (google.protobuf.Struct);
+ rpc SignIn(Login) returns (google.protobuf.Struct);
+ rpc SignOut(Empty) returns (google.protobuf.Struct);
+ rpc UpdateProfile(Profile) returns (google.protobuf.Struct);
+ rpc Preferences(Settings) returns (google.protobuf.Struct);
+ rpc Follow(Target) returns (google.protobuf.Struct);
+ rpc Remark(Target) returns (google.protobuf.Struct);
+ rpc Publish(Content) returns (google.protobuf.Struct);
+ rpc Draft(Content) returns (google.protobuf.Struct);
+ rpc Delete(Target) returns (google.protobuf.Struct);
+ rpc React(Target) returns (google.protobuf.Struct);
+ rpc Comment(Text) returns (google.protobuf.Struct);
+ rpc Message(Text) returns (google.protobuf.Struct);
+ rpc Conversation(Target) returns (google.protobuf.Struct);
+ rpc Read(Target) returns (google.protobuf.Struct);
+ rpc Report(Ticket) returns (google.protobuf.Struct);
+ rpc Apply(Ticket) returns (google.protobuf.Struct);
+ rpc ReviewReport(Review) returns (google.protobuf.Struct);
+ rpc ReviewApplication(Review) returns (google.protobuf.Struct);
+ rpc ChangeRoles(Roles) returns (google.protobuf.Struct);
+ rpc EditGroup(Group) returns (google.protobuf.Struct);
+ rpc EditSite(Website) returns (google.protobuf.Struct);
+ rpc Announce(Target) returns (google.protobuf.Struct);
+ rpc Activity(Empty) returns (google.protobuf.Struct);
+ rpc Stats(Empty) returns (google.protobuf.Struct);
+}

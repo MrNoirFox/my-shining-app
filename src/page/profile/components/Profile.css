@@ -1,0 +1,109 @@
+@scope (.viewProfile) {
+  .profile {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--profile-gap);
+    padding: var(--s8) var(--profile-gap);
+  }
+  .portrait {
+    width: var(--portrait);
+    height: var(--portrait);
+    border-radius: 50%;
+  }
+  .bio {
+    max-width: var(--bio-width);
+    gap: var(--s2);
+  }
+  .stats {
+    margin: var(--s2) 0;
+    gap: var(--s5);
+  }
+  .stats button {
+    font-size: var(--sm);
+    color: var(--secondary);
+  }
+  .stats b {
+    color: var(--ink);
+    font-size: var(--md);
+  }
+  .tag {
+    font-size: var(--xs);
+    color: var(--accent);
+    padding: var(--s1) var(--s3);
+    background: var(--tint);
+    border-radius: var(--round);
+  }
+  .tabs {
+    padding: var(--s3) 0 var(--s5);
+  }
+  @media (max-width: 1040px) {
+    .profile {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      padding: var(--s4) 0;
+    }
+    .portrait {
+      height: var(--s20);
+      width: var(--s20);
+    }
+    .options {
+      grid-column: 1/-1;
+      justify-content: flex-end;
+    }
+    .stats {
+      gap: var(--s2);
+    }
+    .stats button {
+      gap: var(--s1);
+    }
+  }
+}
+@scope (.viewProfile) {
+  .tabs {
+    justify-content: center;
+    color: var(--secondary);
+    padding-block: var(--s4);
+  }
+  .tab.current {
+    color: var(--ink);
+  }
+  .outside {
+    color: var(--link);
+  }
+  .options .popup {
+    box-shadow: var(--menu-shadow);
+    padding: var(--s1);
+    border-radius: var(--popup-edge);
+  }
+  .profile {
+    gap: var(--s5);
+    max-width: var(--admin-width);
+    margin: auto;
+  }
+  .bio {
+    gap: var(--s2);
+    max-width: calc(var(--bio-width) * 0.8);
+  }
+  .stats {
+    margin: var(--s1) 0;
+  }
+  .bio h1 {
+    flex-shrink: 0;
+  }
+  .profile .portrait {
+    object-fit: cover;
+  }
+  @media (max-width: 760px) {
+    .profile {
+      gap: var(--s3);
+    }
+    .options {
+      margin-top: 0;
+      justify-content: center;
+    }
+    .bio h1 {
+      font-size: var(--lg);
+    }
+  }
+}

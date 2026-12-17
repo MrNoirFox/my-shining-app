@@ -1,0 +1,185 @@
+/*
+ * 测试页主题令牌
+ *
+ * 职责：提供可覆盖的配色、字体、圆角、间距、阴影与动效。
+ * 边界：只声明变量，不写页面规则。
+ */
+
+:where(.testFrame) {
+  /* 主色：换主题优先改这一组 */
+  --test-accent: #ec6570;
+  --test-accent-2: #7a4d95;
+  --test-surface: #fff;
+  --test-surface-alt: #f6f5f8;
+  --test-surface-sunken: #f2f1f4;
+  --test-ink: #34313c;
+  --test-ink-strong: #2a262e;
+  --test-ink-body: #4a4452;
+  --test-ink-muted: #716c7c;
+  --test-ink-weak: #898390;
+  --test-ink-disabled: #aaa;
+  --test-line: #ece9ee;
+  --test-line-strong: #dbd5df;
+  --test-on-accent: #fff;
+  --test-ok: #359d79;
+  --test-ok-strong: #15665c;
+  --test-warn: #aa711c;
+  --test-warn-strong: #996311;
+  --test-danger: #c00;
+  --test-interactive: #369cf8;
+  --test-overlay: #0008;
+  --test-shadow: #2b2325;
+  --test-scrollbar: #d6d8de;
+  --test-font:
+    'Noto Sans SC', 'SF Pro SC', 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei UI',
+    'Microsoft YaHei', 'Lucida Grande', 'Helvetica Neue', Helvetica, Arial, Verdana, sans-serif;
+  --test-mono: Menlo, Monaco, Consolas, 'Courier New', 'PingFang SC', 'Microsoft YaHei', monospace;
+}
+
+.testFrame {
+  /* 主色派生：调 --test-accent 就会跟着变 */
+  --test-accent-ink: color-mix(in srgb, var(--test-accent) 62%, var(--test-ink));
+  --test-accent-deep: color-mix(in srgb, var(--test-accent) 72%, var(--test-ink));
+  --test-accent-soft: color-mix(in srgb, var(--test-accent) 10%, var(--test-surface));
+  --test-accent-soft-strong: color-mix(in srgb, var(--test-accent) 18%, var(--test-surface));
+  --test-accent-line: color-mix(in srgb, var(--test-accent) 28%, var(--test-surface));
+  --test-accent-line-strong: color-mix(in srgb, var(--test-accent) 45%, var(--test-surface));
+  --test-accent-mid: color-mix(in srgb, var(--test-accent) 75%, var(--test-surface));
+  --test-accent-mist: color-mix(in srgb, var(--test-accent) 40%, var(--test-surface));
+
+  /* 第二强调色派生：请求卡片、来源卡片等次级区域可用 */
+  --test-accent-2-ink: color-mix(in srgb, var(--test-accent-2) 62%, var(--test-ink));
+  --test-accent-2-soft: color-mix(in srgb, var(--test-accent-2) 10%, var(--test-surface));
+  --test-accent-2-soft-strong: color-mix(in srgb, var(--test-accent-2) 18%, var(--test-surface));
+  --test-accent-2-line: color-mix(in srgb, var(--test-accent-2) 28%, var(--test-surface));
+  --test-accent-2-line-strong: color-mix(in srgb, var(--test-accent-2) 45%, var(--test-surface));
+  --test-accent-2-mid: color-mix(in srgb, var(--test-accent-2) 75%, var(--test-surface));
+  --test-accent-2-mist: color-mix(in srgb, var(--test-accent-2) 40%, var(--test-surface));
+
+  /* 状态与表面派生 */
+  --test-ok-soft: color-mix(in srgb, var(--test-ok) 12%, var(--test-surface));
+  --test-ok-line: color-mix(in srgb, var(--test-ok) 30%, var(--test-surface));
+  --test-warn-soft: color-mix(in srgb, var(--test-warn) 12%, var(--test-surface));
+  --test-danger-soft: color-mix(in srgb, var(--test-danger) 8%, var(--test-surface));
+  --test-danger-line: color-mix(in srgb, var(--test-danger) 20%, var(--test-surface));
+  --test-interactive-soft: color-mix(in srgb, var(--test-interactive) 12%, var(--test-surface));
+  --test-line-soft: color-mix(in srgb, var(--test-line) 55%, transparent);
+  --test-surface-veil: color-mix(in srgb, var(--test-surface) 75%, transparent);
+  --test-surface-faint: color-mix(in srgb, var(--test-surface) 24%, transparent);
+  --test-well: color-mix(in srgb, var(--test-accent) 4%, var(--test-surface));
+  --test-chip: color-mix(in srgb, var(--test-accent) 6%, var(--test-surface));
+  --test-panel: var(--test-surface-alt);
+  --test-canvas: var(--test-surface);
+  --test-shadow-card:
+    0 2px 3px color-mix(in srgb, var(--test-shadow) 6%, transparent),
+    0 10px 22px -12px color-mix(in srgb, var(--test-shadow) 26%, transparent);
+  --test-shadow-panel:
+    0 3px 6px color-mix(in srgb, var(--test-shadow) 8%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--test-shadow) 32%, transparent);
+
+  /* 兼容旧变量名，让从 BGM 拷来的页面样式跟着令牌走 */
+  --bgm-primary: var(--test-accent);
+  --bgm-primary-soft: color-mix(in srgb, var(--test-accent) 10%, var(--test-surface));
+  --bgm-primary-text: var(--test-accent-ink);
+  --bgm-primary-deep: var(--test-accent-deep);
+  --bgm-on-accent: var(--test-on-accent);
+  --bgm-primary-hover-fill: var(--test-accent-deep);
+  --bgm-primary-mist: var(--test-accent-mist);
+  --bgm-interactive: var(--test-interactive);
+  --bgm-danger: var(--test-danger);
+  --bgm-danger-soft: var(--test-danger-soft);
+  --bgm-danger-border: var(--test-danger-line);
+  --bgm-success: var(--test-ok);
+  --bgm-success-border: var(--test-ok-line);
+  --bgm-warn: var(--test-warn);
+  --bgm-surface: var(--test-surface);
+  --bgm-surface-alt: color-mix(in srgb, var(--test-accent) 4%, var(--test-surface));
+  --bgm-bg: color-mix(in srgb, var(--test-accent) 9%, var(--test-surface));
+  --bgm-sunken: color-mix(in srgb, var(--test-accent) 15%, var(--test-surface));
+  --bgm-text: var(--test-ink-body);
+  --bgm-text-strong: var(--test-ink);
+  --bgm-text-muted: var(--test-ink-muted);
+  --bgm-text-weak: var(--test-ink-weak);
+  --bgm-text-disabled: var(--test-ink-disabled);
+  --bgm-border: var(--test-accent-line-strong);
+  --bgm-border-soft: var(--test-accent-line);
+  --bgm-dotted: var(--test-accent-line);
+  --bgm-input-border: var(--test-accent-line-strong);
+  --bgm-focus: 0 0 0 3px color-mix(in srgb, var(--test-accent) 45%, transparent);
+  --bgm-font: var(--test-font);
+  --bgm-mono: var(--test-mono);
+  --bgm-r-sm: 8px;
+  --bgm-r-md: 10px;
+  --bgm-r-lg: 14px;
+  --bgm-r-tag: 18px;
+  --bgm-r-pill: 999px;
+
+  --app-surface: var(--test-surface);
+  --app-surface-sunken: var(--test-surface-sunken);
+  --app-surface-tint: color-mix(in srgb, var(--test-surface) 86%, var(--test-accent-soft));
+  --app-hairline: color-mix(in srgb, var(--test-accent) 8%, var(--test-surface));
+  --app-hairline-strong: var(--test-accent-line);
+  --app-primary-veil: color-mix(in srgb, var(--test-accent) 14%, transparent);
+  --app-accent-veil: color-mix(in srgb, var(--test-interactive) 12%, transparent);
+  --app-ink: var(--test-ink);
+  --app-body: var(--test-ink-body);
+  --app-muted: var(--test-ink-muted);
+  --app-weak: var(--test-ink-weak);
+  --app-glass-fill: color-mix(in srgb, var(--test-surface) 74%, transparent);
+  --app-glass-stroke: color-mix(in srgb, var(--test-surface) 88%, transparent);
+  --app-glass-blur: blur(20px) saturate(160%);
+  --app-shadow-card:
+    0 2px 4px color-mix(in srgb, var(--test-shadow) 8%, transparent),
+    0 6px 14px color-mix(in srgb, var(--test-shadow) 12%, transparent);
+  --app-shadow-raised:
+    0 1px 2px color-mix(in srgb, var(--test-shadow) 8%, transparent),
+    0 3px 8px color-mix(in srgb, var(--test-shadow) 10%, transparent);
+  --app-shadow-panel:
+    0 3px 10px color-mix(in srgb, var(--test-shadow) 14%, transparent),
+    0 12px 28px color-mix(in srgb, var(--test-shadow) 18%, transparent);
+  --app-shadow-chip: 0 2px 6px color-mix(in srgb, var(--test-shadow) 7%, transparent);
+  --app-shadow-edge: 26px 0 60px -24px color-mix(in srgb, var(--test-shadow) 36%, transparent);
+  --app-shadow-edge-left: -26px 0 60px -24px
+    color-mix(in srgb, var(--test-shadow) 36%, transparent);
+  --app-shadow-lift:
+    0 1px 2px color-mix(in srgb, var(--test-shadow) 5%, transparent),
+    0 3px 10px -2px color-mix(in srgb, var(--test-shadow) 6%, transparent),
+    0 8px 18px -8px color-mix(in srgb, var(--test-shadow) 10%, transparent);
+  --app-shadow-lift-hover:
+    0 1px 2px color-mix(in srgb, var(--test-shadow) 6%, transparent),
+    0 4px 12px -2px color-mix(in srgb, var(--test-shadow) 7%, transparent),
+    0 10px 24px -10px color-mix(in srgb, var(--test-shadow) 12%, transparent);
+
+  --app-line-base: 1.72;
+  --app-font-body: 400 14px/1.72 var(--test-font);
+  --app-font-sub: 400 13px/1.5 var(--test-font);
+  --app-font-note: 400 12px/1.5 var(--test-font);
+  --app-font-tiny: 500 10px/1.5 var(--test-font);
+  --app-tracking-title: -0.02em;
+
+  --app-radius-cell: var(--bgm-r-sm);
+  --app-radius-control: var(--bgm-r-md);
+  --app-radius-panel: var(--bgm-r-lg);
+  --app-radius-float: var(--bgm-r-tag);
+  --app-radius-card: 20px;
+
+  --app-space-4: 4px;
+  --app-space-6: 6px;
+  --app-space-8: 8px;
+  --app-space-10: 10px;
+  --app-space-12: 12px;
+  --app-space-16: 16px;
+  --app-space-24: 24px;
+  --app-space-32: 32px;
+  --app-sidebar-full: 264px;
+  --app-sidebar-content: 248px;
+
+  --app-dur-fast: 150ms;
+  --app-dur-base: 240ms;
+  --app-dur-slow: 360ms;
+  --app-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --app-ease-spring: cubic-bezier(0.34, 1.9, 0.64, 1);
+  --app-ease-natural: cubic-bezier(0.21, 0.86, 0.28, 1);
+  --app-ease-gentle: cubic-bezier(0.23, 1.18, 0.36, 1);
+}

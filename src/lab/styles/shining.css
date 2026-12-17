@@ -1,0 +1,31 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+.testFrame {
+  --test-accent: #ef454e;
+  --test-accent-2: #f88b70;
+}
+.shPreview {
+  display: block;
+  width: 100%;
+  height: max(420px, calc(100dvh - 176px));
+  border: none;
+  outline: 1px solid var(--test-line);
+  border-radius: 12px;
+  background: var(--test-surface);
+  box-sizing: border-box;
+}
+.testFrame .testPreviewColumn {
+  max-width: 100%;
+}
+.testFrame .testPreviewBody {
+  padding: 0;
+}
+@media (max-width: 520px) {
+  .shPreview {
+    height: calc(100dvh - 225px);
+  }
+}

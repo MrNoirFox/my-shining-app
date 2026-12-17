@@ -1,0 +1,226 @@
+.testFrame {
+  --side-line: var(--test-line);
+  --side-muted: var(--test-ink-muted);
+  --side-soft: var(--test-surface-alt);
+  --side-ink: var(--test-ink);
+  --side-accent: var(--test-accent-ink);
+  --side-tint: var(--test-accent-soft);
+  font: 14px/1.5 var(--test-font);
+  color: var(--test-ink);
+  text-align: left;
+}
+.testFrame,
+.testFrame *:not(.testPreviewBody *) {
+  box-sizing: border-box;
+}
+.testFrame :is(button, select):not(.testPreviewBody *) {
+  cursor: pointer;
+}
+.testFrame button:disabled:not(.testPreviewBody *) {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.testFrame .testSide[aria-hidden='true'],
+.testFrame .testLabSide[aria-hidden='true'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.testFrame .labGroupToggle b,
+.workTools strong {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.labGroup .labGroup {
+  margin: 3px 0 3px 5px;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+.labGroupToggle svg {
+  flex: none;
+}
+.workStage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.workTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 16px;
+  flex: none;
+  font: var(--app-font-note);
+  overflow-wrap: anywhere;
+}
+.workTools .paramInput {
+  max-width: 100%;
+  width: auto;
+}
+.workTools strong {
+  font: 600 15px/1.6 var(--test-font);
+}
+.workTools .paramBtn,
+.workTools .paramInput {
+  padding: 5px 9px;
+}
+.workTools label {
+  max-width: 100%;
+}
+.paramLeading .workTools,
+.regPage .workTools {
+  padding: 0;
+}
+.testFrame .regPage {
+  flex: 1;
+}
+.workEnd {
+  border-top: 1px solid var(--test-line);
+  justify-content: space-between;
+  padding: 12px 22px;
+}
+.workEnd span,
+.workRow p,
+.workRow small {
+  color: var(--test-ink-muted);
+}
+.workStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 10px;
+}
+.workStats > *,
+.workRow {
+  border: 1px solid var(--test-line);
+  border-radius: 12px;
+  background: var(--test-surface);
+  color: var(--test-ink-body);
+  text-align: left;
+  font: var(--app-font-sub);
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.workStats button:hover,
+.workStats button[aria-pressed='true'] {
+  background: var(--test-accent-soft);
+  border-color: var(--test-accent-line);
+  color: var(--test-accent-ink);
+}
+.workStats b {
+  display: block;
+  font: 600 22px/1.4 var(--test-font);
+  margin-top: 6px;
+}
+.workRow summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.workRow small {
+  margin-left: 14px;
+  font-weight: 400;
+}
+.workRow[open] {
+  border-color: var(--test-accent-line);
+}
+.workRow p {
+  margin: 6px 0;
+}
+.testFrame .regSummary,
+.testFrame .regScopes {
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+}
+.testFrame .regSceneFoot,
+.testFrame .testCaseFilters {
+  flex-wrap: wrap;
+}
+.testFrame .regGroupHead {
+  min-width: 0;
+}
+.testFrame .regHead h3,
+.testFrame .regSceneTitle strong,
+.testFrame .regScope {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.workShade {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .testFrame .testSide {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(264px, 100vw);
+    z-index: 6;
+    grid-area: auto;
+  }
+  .workShade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border: 0;
+    z-index: 5;
+    background: var(--test-overlay);
+  }
+  .testFrame .testLabBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .testFrame .testLabSide {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(424px, 100%);
+    min-width: 0;
+  }
+  .workTools {
+    padding: 4px 10px;
+  }
+  .testFrame .testMain {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 520px) {
+  .testFrame .regFilterLine .paramInput {
+    max-width: 100%;
+  }
+  .testFrame .regFilterLine {
+    gap: 6px;
+  }
+  .testFrame .testPreviewFlow {
+    padding: 10px;
+  }
+  .testFrame .testPreviewColumn {
+    max-width: 100%;
+  }
+  .testFrame .testPreviewBody {
+    padding: 0;
+  }
+  .testFrame .workTools {
+    gap: 4px;
+  }
+  .testFrame .regGroupHead {
+    flex-wrap: wrap;
+  }
+  .testFrame .regGroupHead .regBars {
+    display: none;
+  }
+  .testFrame .regGallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.testFrame .regTop {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.testFrame .regTop h2 {
+  flex: none;
+}
+.testFrame .regTop p {
+  margin: 0;
+}
+.testFrame .workTools strong {
+  max-width: min(100%, 26em);
+}

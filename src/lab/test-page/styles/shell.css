@@ -1,0 +1,108 @@
+/*
+ * 测试页外壳
+ *
+ * 职责：给测试页复制最小应用框架（侧栏收起、主区、折叠气泡）。
+ * 边界：不承载主界面的业务样式。
+ */
+
+/* 应用框架：栅格与侧栏宽度 */
+.appFrame.testFrame {
+  --app-sidebar-width: var(--app-sidebar-full);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--app-sidebar-width) minmax(0px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'side main';
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--bgm-bg);
+  transition: grid-template-columns var(--app-dur-slow) var(--app-ease-out);
+}
+
+/* 收起态：列宽归零 */
+.testFrame.appFrame[data-sidebar='collapsed'] {
+  --app-sidebar-width: 0px;
+}
+
+/* 主区占栅格 main 区 */
+.appFrame.testFrame > .appConversation {
+  grid-area: main;
+}
+
+/* 主区容器 */
+.appConversation {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--app-surface);
+}
+
+/* 收起态气泡容器 */
+.appCollapseBubbles {
+  position: absolute;
+  left: var(--app-space-12);
+  top: var(--app-space-12);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-6);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--app-dur-base) var(--app-ease-out),
+    visibility var(--app-dur-base) var(--app-ease-out);
+}
+
+/* 收起时才显示 */
+.testFrame.appFrame[data-sidebar='collapsed'] .appCollapseBubbles {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 气泡按钮 */
+.appCollapseBubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-6);
+  height: 36px;
+  min-width: 36px;
+  padding: 0 var(--app-space-10);
+  border: 1px solid var(--app-glass-stroke);
+  border-radius: var(--bgm-r-pill);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-shadow-raised);
+  color: var(--bgm-text-muted);
+  font: var(--app-font-sub);
+  cursor: pointer;
+  transition:
+    transform var(--app-dur-base) var(--app-ease-spring),
+    box-shadow var(--app-dur-base) var(--app-ease-out),
+    color var(--app-dur-fast) var(--app-ease-out);
+}
+
+/* 收起态气泡材质 */
+.testFrame.appFrame[data-sidebar='collapsed'] .appCollapseBubble {
+  -webkit-backdrop-filter: var(--app-glass-blur);
+  backdrop-filter: var(--app-glass-blur);
+}
+
+/* 气泡悬停 */
+.appCollapseBubble:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--app-shadow-card);
+  color: var(--bgm-text);
+}
+
+/* 气泡文字 */
+.appCollapseText {
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  /* 窄屏：侧栏收窄 */
+  .appFrame.testFrame {
+    --app-sidebar-width: 0px;
+  }
+}

@@ -1,0 +1,74 @@
+@scope (.viewDialogs) {
+  .ring {
+    width: var(--storage-size);
+    height: var(--storage-size);
+    border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--percent), var(--hover) 0);
+    position: relative;
+  }
+  .ring:before {
+    content: '';
+    position: absolute;
+    inset: var(--ring-width);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .ring b {
+    position: relative;
+  }
+
+  input[role='switch'] {
+    appearance: none;
+    background: var(--hover);
+    width: var(--s10);
+    height: var(--s6);
+    padding: var(--s1);
+    border-radius: var(--round);
+    cursor: pointer;
+  }
+  input[role='switch']:before {
+    content: '';
+    display: block;
+    background: var(--on-accent);
+    width: var(--s4);
+    height: var(--s4);
+    border-radius: 50%;
+  }
+  input[role='switch']:checked {
+    background: var(--accent);
+  }
+  input[role='switch']:checked:before {
+    margin-left: auto;
+  }
+}
+@scope (.viewDialogs) {
+  .settings {
+    background: var(--surface-faint);
+    border-radius: var(--radius);
+    padding: var(--s2) var(--s4);
+  }
+  .settings label {
+    min-height: var(--s14, var(--s12));
+    padding-block: var(--s2);
+  }
+  .settings input {
+    flex-shrink: 0;
+  }
+  .modal.wide {
+    width: var(--crop-width);
+    padding: var(--s5) var(--s4);
+  }
+  .modal.wide > .stack {
+    gap: var(--s2);
+  }
+  .settings select {
+    padding: var(--s1) var(--s3);
+    border: var(--edge);
+    background: var(--surface);
+  }
+  @media (max-width: 760px) {
+    .modal.wide {
+      width: 100%;
+    }
+  }
+}

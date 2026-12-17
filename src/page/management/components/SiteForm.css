@@ -1,0 +1,25 @@
+@scope (.viewSiteForm) {
+  .form {
+    max-width: var(--admin-width);
+  }
+  span {
+    height: var(--s16);
+    width: var(--s16);
+    display: block;
+    flex-shrink: 0;
+  }
+  label {
+    flex-wrap: wrap;
+  }
+  .tools {
+    position: sticky;
+    bottom: 0;
+    padding: var(--s4) 0;
+    background: var(--surface);
+  }
+  @media (max-width: 760px) {
+    .tools {
+      bottom: var(--bar);
+    }
+  }
+}

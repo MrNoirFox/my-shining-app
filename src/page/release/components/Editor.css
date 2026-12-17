@@ -1,0 +1,174 @@
+@scope (.viewEditor) {
+  section {
+    padding-top: var(--s4);
+    gap: var(--s3);
+  }
+  .cover {
+    width: var(--cover-width);
+    height: var(--cover-width);
+  }
+  .slot,
+  .title {
+    background: var(--soft);
+    border-radius: var(--sm-radius);
+    overflow: hidden;
+  }
+  .slot {
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    color: var(--secondary);
+  }
+  .slot:hover {
+    background: var(--hover);
+  }
+  .media {
+    width: var(--thumbnail);
+    height: var(--thumbnail);
+  }
+  .remove,
+  .adjust {
+    position: absolute;
+    background: var(--shade);
+    color: var(--on-accent);
+    padding: var(--s1);
+  }
+  .remove {
+    right: var(--s1);
+    top: var(--s1);
+    border-radius: 50%;
+  }
+  .adjust {
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+  .title {
+    padding-right: var(--s4);
+  }
+  .title:focus-within {
+    box-shadow: var(--focus);
+  }
+  .title input {
+    box-shadow: none;
+  }
+  section textarea {
+    min-height: var(--editor-height);
+  }
+  .actions {
+    background: var(--surface);
+    padding-block: var(--s4);
+    border-top: var(--edge);
+  }
+  @media (max-width: 760px) {
+    .cover {
+      height: var(--thumbnail);
+      width: var(--thumbnail);
+    }
+  }
+}
+@scope (.viewEditor) {
+  section {
+    height: var(--flow-height);
+    border: var(--edge);
+    border-radius: var(--panel);
+    padding: 0;
+    overflow: hidden;
+    gap: 0;
+  }
+  .form {
+    padding: var(--gap);
+    min-height: 0;
+    gap: var(--s4);
+  }
+  .form > * {
+    flex-shrink: 0;
+  }
+  .form h3:not(:first-child),
+  .form .cover + .row {
+    margin-top: var(--s3);
+  }
+  .slot {
+    color: var(--subtle);
+    border-radius: var(--sm-radius);
+  }
+  .title {
+    border-radius: var(--rounded-field);
+  }
+  .title input {
+    padding: var(--s2) var(--s4);
+  }
+  select {
+    border: var(--edge);
+    background: var(--surface);
+    min-width: var(--cover-width);
+  }
+  .mediaRow {
+    gap: var(--s2);
+  }
+  .actions {
+    padding: var(--s3) var(--s4);
+    gap: var(--s2);
+  }
+  .actions small {
+    margin-left: var(--s3);
+  }
+  .actions .outline {
+    padding-inline: var(--s4);
+  }
+  .media .popup {
+    top: 0;
+    right: auto;
+    left: 40%;
+    padding: var(--s1);
+    border-radius: var(--popup-edge);
+    box-shadow: var(--menu-shadow);
+  }
+  .play {
+    position: absolute;
+    color: var(--on-accent);
+  }
+  .remove {
+    background: var(--shade-control);
+  }
+  .media .remove {
+    opacity: 0;
+  }
+  .media:is(:hover, :focus-within) .remove {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .media .remove {
+      opacity: 1;
+    }
+  }
+  @media (max-width: 760px) {
+    section {
+      border: none;
+    }
+    .actions {
+      padding-inline: 0;
+    }
+    .form {
+      padding: var(--s2);
+    }
+    .actions small {
+      font-size: var(--xs);
+      margin: 0;
+    }
+  }
+}
+.viewShell main:has(.viewEditor) {
+  padding-bottom: 0;
+  margin-left: calc(var(--rail) - var(--s5));
+}
+@media (max-width: 760px) {
+  .viewShell main:has(.viewEditor) {
+    margin-left: 0;
+  }
+}

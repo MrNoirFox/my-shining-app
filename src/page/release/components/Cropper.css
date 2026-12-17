@@ -1,0 +1,6 @@
+@scope (.viewCropper) {
+  canvas {
+    max-height: 35dvh;
+    max-width: min(100%, var(--crop-width));
+  }
+}

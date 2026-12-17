@@ -1,0 +1,87 @@
+@scope (.viewManage) {
+  .tabs {
+    padding: var(--s3) 0 var(--s6);
+  }
+  .proof {
+    width: var(--s16);
+    height: var(--s16);
+  }
+  .line .stack {
+    min-width: min(100%, var(--field-width));
+    gap: var(--s2);
+  }
+}
+@scope (.viewManage) {
+  .tabs {
+    padding-top: var(--s4);
+    padding-bottom: var(--s4);
+  }
+  .tab {
+    position: relative;
+  }
+  .tab .badge {
+    position: absolute;
+    right: 0;
+    top: calc(-1 * var(--s2));
+    line-height: var(--notice-height);
+    font-size: var(--compact);
+  }
+  .status {
+    font-size: var(--sm);
+    color: var(--secondary);
+    padding-inline: var(--s5);
+  }
+  .report {
+    position: relative;
+    border-bottom: none;
+    padding: var(--s5);
+    border-radius: var(--radius);
+    gap: var(--s5);
+  }
+  .report:hover {
+    background: var(--soft);
+  }
+  .report .outline {
+    border-color: var(--accent);
+  }
+  .proof {
+    border-radius: var(--sm-radius);
+    overflow: hidden;
+  }
+  .report p {
+    margin-top: var(--s2);
+  }
+  @media (min-width: 761px) {
+    .report .proof {
+      position: absolute;
+      right: var(--s5);
+      top: var(--s5);
+      width: var(--s12);
+      height: var(--s12);
+    }
+    .report .left,
+    .report p {
+      padding-right: var(--s16);
+    }
+  }
+  @media (max-width: 760px) {
+    .report {
+      padding: var(--s3) 0;
+      gap: var(--s2);
+    }
+    .report .proof {
+      width: var(--s10);
+      height: var(--s10);
+    }
+    .report .stack {
+      min-width: 0;
+    }
+    .report .row {
+      gap: var(--s1);
+    }
+    .report .row button {
+      padding: var(--s2);
+      font-size: var(--sm);
+    }
+  }
+}

@@ -1,0 +1,207 @@
+@scope (.viewShell) {
+  .frame {
+    max-width: var(--max);
+    margin: auto;
+    padding-inline: var(--gutter);
+  }
+  header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--float-layer);
+    background: var(--surface);
+  }
+  header .frame {
+    display: flex;
+    height: var(--top);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    width: var(--brand-width);
+    margin-left: var(--s3);
+  }
+  .search {
+    width: var(--search);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--soft);
+    border-radius: var(--round);
+    padding: 0 var(--s5);
+    color: var(--muted);
+    height: var(--s12);
+  }
+  .search:focus-within {
+    box-shadow: var(--focus);
+  }
+  .search input {
+    color: var(--ink);
+    box-shadow: none;
+    background: none;
+    padding: 0;
+  }
+  .results {
+    min-width: 0;
+    left: 0;
+    margin-top: var(--s2);
+    color: var(--ink);
+    padding: var(--s2);
+  }
+  .layout {
+    padding-top: var(--top);
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: calc(var(--top) + var(--s3));
+    bottom: var(--s6);
+    width: calc(var(--rail) - var(--gutter));
+    gap: var(--s2);
+    background: var(--surface);
+    z-index: var(--sticky);
+  }
+  nav button {
+    position: relative;
+    justify-content: flex-start;
+    font-size: var(--lg);
+    font-weight: var(--bold);
+    gap: var(--s4);
+    border-radius: var(--round);
+    padding: var(--s4) var(--s5);
+  }
+  nav button.active,
+  nav button:hover {
+    background: var(--soft);
+  }
+  nav .badge,
+  nav .dot {
+    margin-left: auto;
+  }
+  nav .more {
+    margin-top: auto;
+  }
+  nav button.login {
+    background: var(--accent);
+    color: var(--on-accent);
+    justify-content: center;
+  }
+  .more.popup {
+    position: fixed;
+    bottom: calc(var(--s20) + var(--s3));
+    top: auto;
+    right: auto;
+    width: calc(var(--rail) - var(--gutter));
+    gap: 0;
+    padding: var(--s2);
+  }
+  main {
+    margin-left: var(--rail);
+    padding-bottom: var(--s10);
+    min-width: 0;
+  }
+  .up {
+    position: fixed;
+    right: var(--gutter);
+    bottom: var(--s8);
+    background: var(--surface);
+    box-shadow: var(--float);
+    border: var(--edge);
+  }
+  @media (max-width: 760px) {
+    .search {
+      position: relative;
+      left: auto;
+      transform: none;
+      height: var(--s10);
+      padding-inline: var(--s4);
+    }
+    header .frame {
+      gap: var(--s2);
+    }
+    nav {
+      inset: auto 0 0;
+      width: auto;
+      height: calc(var(--bar) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      flex-direction: row;
+      border-top: var(--edge);
+      gap: 0;
+    }
+    nav button {
+      flex: 1;
+      flex-direction: column;
+      gap: var(--s1);
+      font-size: var(--xs);
+      padding: 0;
+      justify-content: center;
+      border-radius: 0;
+    }
+    nav button.active {
+      color: var(--accent);
+      background: none;
+    }
+    nav .badge,
+    nav .dot {
+      position: absolute;
+      left: 55%;
+      top: var(--s1);
+    }
+    .more.popup {
+      bottom: auto;
+      top: var(--top);
+      right: var(--gutter);
+      z-index: var(--overlay);
+      width: var(--popup);
+    }
+    main {
+      padding-bottom: calc(var(--s20) + env(safe-area-inset-bottom));
+    }
+    .up {
+      bottom: var(--s20);
+    }
+  }
+}
+@scope (.viewShell) {
+  @media (min-width: 761px) {
+    header .frame {
+      padding-inline: calc(var(--gutter) + var(--s3));
+    }
+    .search {
+      height: var(--s10);
+      padding: 0 var(--s3);
+    }
+    .search input::placeholder {
+      color: var(--subtle);
+    }
+    nav {
+      margin-left: calc(-1 * var(--s3));
+      width: calc(var(--rail) - var(--s8));
+    }
+    nav button {
+      padding: var(--s3) var(--s4);
+      font-size: var(--md);
+      gap: var(--s3);
+      min-height: var(--s12);
+    }
+    .more.popup {
+      margin-left: calc(-1 * var(--s3));
+      width: calc(var(--rail) - var(--s8));
+      padding: 0;
+    }
+  }
+  .more.popup {
+    border-radius: var(--popup-edge);
+    box-shadow: var(--menu-shadow);
+    overflow: hidden;
+  }
+  .more .menu-item {
+    justify-content: space-between;
+    border-radius: 0;
+    padding: var(--s2) var(--s3);
+  }
+  .more .menu-item.accent {
+    justify-content: center;
+    border-top: var(--edge);
+  }
+}

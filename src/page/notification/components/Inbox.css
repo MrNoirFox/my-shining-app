@@ -1,0 +1,239 @@
+@scope (.viewInbox) {
+  .tabs {
+    padding: var(--s3) 0 var(--s5);
+  }
+  .chat {
+    height: var(--chat-height);
+    display: flex;
+    border: var(--edge);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  aside {
+    width: min(35%, var(--chat-list));
+    border-right: var(--edge);
+  }
+  .contact {
+    padding: var(--s4);
+  }
+  .current,
+  .contact:hover,
+  .bubble,
+  .composer {
+    background: var(--soft);
+  }
+  section {
+    padding: var(--s4);
+    min-height: 0;
+  }
+  .message {
+    margin: var(--s4) 0;
+  }
+  .mine {
+    flex-direction: row-reverse;
+  }
+  .bubble {
+    border-radius: var(--radius);
+    padding: var(--s3) var(--s4);
+    max-width: 75%;
+  }
+  .mine .bubble {
+    background: var(--bubble);
+  }
+  .composer {
+    border-radius: var(--radius);
+    padding: var(--s3);
+    gap: var(--s1);
+  }
+  .composer textarea {
+    resize: none;
+    padding: var(--s1);
+    min-height: var(--s12);
+  }
+  .find {
+    width: 35%;
+    padding: var(--s2) var(--s3);
+    border-radius: var(--round);
+  }
+  .mini {
+    width: var(--s16);
+    height: var(--s16);
+    overflow: hidden;
+    border-radius: var(--sm-radius);
+  }
+  .photo {
+    width: var(--chat-list);
+    max-width: 100%;
+  }
+  @media (max-width: 760px) {
+    .chat {
+      border: none;
+      height: auto;
+    }
+    aside {
+      width: 100%;
+      border: none;
+    }
+    .contact {
+      padding-inline: 0;
+    }
+    section {
+      display: none;
+    }
+    .open section {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      background: var(--surface);
+      z-index: var(--overlay);
+    }
+    .find {
+      width: 40%;
+    }
+  }
+}
+@scope (.viewInbox) {
+  .tabs {
+    gap: var(--s4);
+    padding: var(--s4) var(--s1);
+  }
+  .tone0 {
+    --tone: var(--color-chat);
+  }
+  .tone1 {
+    --tone: var(--color-comment);
+  }
+  .tone2 {
+    --tone: var(--color-social);
+  }
+  .tone3 {
+    --tone: var(--color-fans);
+  }
+  .tone4 {
+    --tone: var(--color-news);
+  }
+  .tab {
+    position: relative;
+    gap: var(--s2);
+    background: color-mix(in srgb, var(--tone) 15%, var(--surface));
+    font-weight: var(--bold);
+    padding-inline: var(--s3);
+  }
+  .tab svg {
+    color: var(--tone);
+  }
+  .tab.active {
+    background: var(--tone);
+    color: var(--on-accent);
+    outline: var(--hairline) solid var(--tone);
+    outline-offset: calc(2 * var(--hairline));
+  }
+  .tab.active svg {
+    color: inherit;
+  }
+  .badge {
+    position: absolute;
+    right: calc(-1 * var(--s1));
+    top: calc(-1 * var(--s1));
+    line-height: var(--notice-height);
+    font-size: var(--compact);
+    padding-inline: var(--s1);
+  }
+  .chat {
+    height: calc(var(--flow-height) - var(--s10) - var(--s8));
+    border-radius: var(--panel);
+  }
+  .invite {
+    color: color-mix(in srgb, var(--ink) 28%, var(--surface));
+    font-weight: var(--bold);
+    font-size: var(--md);
+  }
+  .online {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: var(--success);
+    height: var(--chat-badge);
+    width: var(--chat-badge);
+    border: var(--edge);
+    border-radius: 50%;
+  }
+  .head,
+  .composer,
+  .log {
+    padding: var(--s3) var(--s4);
+  }
+  .head {
+    border-bottom: var(--edge);
+    gap: var(--s1);
+  }
+  .composer {
+    background: var(--surface);
+    border-radius: 0;
+    border-top: var(--edge);
+    gap: var(--s3);
+  }
+  .composer textarea {
+    min-height: var(--chat-input);
+    border-radius: var(--radius);
+    padding: var(--s3);
+  }
+  .composer .between {
+    border-top: var(--edge);
+    padding-top: var(--s2);
+  }
+  .composer .primary,
+  .head .follow {
+    min-height: var(--s8);
+    padding-block: var(--s1);
+  }
+  .log {
+    min-height: 0;
+  }
+  .contact .large,
+  .head .large {
+    width: var(--chat-size);
+    height: var(--chat-size);
+  }
+  section {
+    gap: 0;
+    padding: 0;
+  }
+  .line {
+    padding: var(--s5);
+    border: 0;
+    border-radius: var(--radius);
+  }
+  .line:hover {
+    background: var(--soft);
+  }
+  .mini {
+    border-radius: var(--sm-radius);
+  }
+  @media (max-width: 760px) {
+    .chat {
+      height: auto;
+      border: none;
+    }
+    .tabs {
+      gap: var(--s3);
+    }
+    .tab {
+      font-size: var(--sm);
+    }
+    .line {
+      padding-inline: 0;
+    }
+    .contact .row {
+      gap: var(--s1);
+    }
+  }
+}
+.viewShell main:has(.viewInbox .chat) {
+  padding-bottom: 0;
+}
+@media (max-width: 760px) {
+  .viewShell main:has(.viewInbox .chat) {
+    padding-bottom: var(--bar);
+  }
+}

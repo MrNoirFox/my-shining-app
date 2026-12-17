@@ -1,0 +1,430 @@
+import { useRef, useState, useEffect } from 'react';
+import { ArrowLeft, ImagePlus, Pin, BellOff, Menu, Heart, Search, Trash2 } from 'lucide-react';
+import {
+  useDB,
+  useUI,
+  ui,
+  update,
+  actions,
+  dispatch,
+  go,
+  nameOf,
+  person,
+  toast,
+  ask,
+  report,
+  live,
+  commit,
+} from '@/store';
+import { ago, chatTime, match, switchId } from '@/utils';
+import { User, Follow, Tags, Modal } from '@/components/shared';
+import { Asset, Gallery, upload } from '@/components/media';
+import type { Media } from '@/types';
+import './Inbox.css';
+const tabs = ['我的消息', '评论和 @', '赞和收藏', '新增关注', '晒你通知'];
+export default function Inbox({ id }: { id: number }) {
+  const db = useDB(),
+    s = useUI(),
+    [tab, choose] = useState(0),
+    [target, setTarget] = useState(0),
+    [text, edit] = useState(''),
+    [find, search] = useState(''),
+    [finding, setFind] = useState(false),
+    [menu, setMenu] = useState(0),
+    [memo, setMemo] = useState<string>(),
+    [preview, view] = useState<Media[]>([]),
+    box = useRef<HTMLDivElement>(null);
+  const contacts = Object.keys(db.chats)
+    .map(Number)
+    .filter((k) => match(nameOf(k) + person(k).qq + db.chats[k].map((m) => m.text).join(' '), s.query))
+    .sort(
+      (a, b) =>
+        Number(db.pinned.includes(b)) - Number(db.pinned.includes(a)) ||
+        (db.chats[b].at(-1)?.time || 0) - (db.chats[a].at(-1)?.time || 0),
+    );
+  const unread = db.settings.收到私信 ? db.unread.filter((k) => !db.muted.includes(k)).length : 0;
+  const messages = db.chats[target] || [];
+  function select(k: number) {
+    setTarget(k);
+    search('');
+    edit('');
+    setMenu(0);
+    setFind(false);
+    if (live) {
+      void commit('Conversation', { kind: 'read', id: k });
+      return;
+    }
+    update((d) => {
+      d.chats[k] ??= [];
+      d.unread = d.unread.filter((x) => x !== k);
+    });
+  }
+  useEffect(() => {
+    if (id > 0 && id !== db.me && db.people.some((p) => p.id === id)) select(id);
+  }, [id]);
+  useEffect(() => {
+    if (live && target && tab === 0 && db.unread.includes(target))
+      void commit('Conversation', { kind: 'read', id: target });
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [messages, target, tab]);
+  async function send(media?: Media[]) {
+    const q = text.trim();
+    if (!q && !media?.length) return;
+    if (live) {
+      if (!(await commit('Message', { id: target, body: q, media }))) return;
+    } else dispatch(actions.message({ id: target, message: { from: 0, text: q, time: Date.now(), media } }));
+    edit('');
+    search('');
+  }
+  function options(k: number) {
+    return (
+      <div className="popup">
+        <button
+          className="menu-item"
+          onClick={() => {
+            select(k);
+            setMemo(db.memo[k] || '');
+          }}
+        >
+          设置备注
+        </button>
+        {(['muted', 'pinned'] as const).map((key, i) => (
+          <button
+            className="menu-item"
+            key={key}
+            onClick={() => {
+              if (live) void commit('Conversation', { kind: key, id: k, enabled: !db[key].includes(k) });
+              else
+                update((d) => {
+                  switchId(d[key], k);
+                });
+              setMenu(0);
+            }}
+          >
+            {i ? <Pin size={16} /> : <BellOff size={16} />}
+            {db[key].includes(k) ? (i ? '取消置顶' : '恢复提醒') : i ? '置顶聊天' : '消息免打扰'}
+          </button>
+        ))}
+        <button
+          className="menu-item"
+          onClick={() => {
+            setMenu(0);
+            report('用户', k);
+          }}
+        >
+          举报
+        </button>
+        <button
+          className="menu-item accent"
+          onClick={() => {
+            setMenu(0);
+            ask('清空当前聊天记录？', () =>
+              live
+                ? void commit('Conversation', { kind: 'clear', id: k })
+                : update((d) => {
+                    d.chats[k] = [];
+                  }),
+            );
+          }}
+        >
+          <Trash2 size={16} />
+          清空聊天记录
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div
+      className="viewInbox"
+      onClick={(e) => {
+        if (!(e.target as Element).closest('.options')) setMenu(0);
+      }}
+    >
+      <div className="strip tabs">
+        {tabs.map((name, i) => (
+          <button
+            key={name}
+            className={'tab tone' + i + (tab === i ? ' active' : '')}
+            onClick={() => {
+              choose(i);
+              ui({ section: name, query: '' });
+              if (i && live) void commit('Read', { id: i });
+              else if (i)
+                update((d) => {
+                  d.alerts[i - 1] = 0;
+                });
+            }}
+          >
+            <Heart size={21} fill="currentColor" />
+            {name}
+            {i === 0 && unread > 0 && <span className="badge">{unread}</span>}
+            {!!i && db.settings[name] && db.alerts[i - 1] > 0 && (
+              <span className="badge">{db.alerts[i - 1]}</span>
+            )}
+          </button>
+        ))}
+      </div>
+      {tab === 0 ? (
+        <div className={'chat ' + (target ? 'open' : '')}>
+          <aside className="scroll">
+            {contacts.map((k) => {
+              const last = db.chats[k].at(-1);
+              return (
+                <div key={k} className="rel options">
+                  <button
+                    className={'contact row left full ' + (target === k ? 'current' : '')}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setMenu(-k);
+                    }}
+                    onClick={() => select(k)}
+                  >
+                    <span className="rel">
+                      <img className="avatar large" src={person(k).avatar} alt="" />
+                      {!live && k < 4 && <i className="online" />}
+                    </span>
+                    <span className="grow">
+                      <span className="between">
+                        <b className="clip">{nameOf(k)}</b>
+                        <span className="tiny">{last && chatTime(last.time)}</span>
+                      </span>
+                      <span className="between">
+                        <small className="clip">
+                          {last?.text || (last?.media ? '图片消息' : '暂无消息')}
+                        </small>
+                        <span className="row muted">
+                          {db.pinned.includes(k) && <Pin size={13} />}
+                          {db.muted.includes(k) && <BellOff size={13} />}
+                          {db.unread.includes(k) && <i className="dot" />}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  {menu === -k && options(k)}
+                </div>
+              );
+            })}
+            {!contacts.length && <p className="empty">没有找到联系人</p>}
+          </aside>
+          {!target ? (
+            <div className="desktop center grow invite">快找小伙伴聊天吧 ( ´ ▽ ｀ )ノ</div>
+          ) : (
+            <section className="grow stack">
+              <div className="row rel options head">
+                <button className="mobile icon" aria-label="返回会话" onClick={() => setTarget(0)}>
+                  <ArrowLeft />
+                </button>
+                <button className="grow left" onClick={() => go('/profile/' + target)}>
+                  <img className="avatar large" src={person(target).avatar} alt="" />
+                  <span className="grow">
+                    <span className="row">
+                      <b className="clip">{nameOf(target)}</b>
+                    </span>
+                    {!live && <small>最近在线</small>}
+                  </span>
+                </button>
+                <div className="desktop">
+                  <Follow id={target} />
+                </div>
+                <button
+                  className="icon"
+                  aria-label="搜索聊天记录"
+                  onClick={() => {
+                    setFind(!finding);
+                    search('');
+                  }}
+                >
+                  <Search size={22} />
+                </button>
+                <button
+                  className="icon"
+                  aria-label="会话设置"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenu(menu ? 0 : target);
+                  }}
+                >
+                  <Menu size={21} />
+                </button>
+                {menu === target && options(target)}
+              </div>
+              {finding && (
+                <input
+                  autoFocus
+                  className="meta"
+                  value={find}
+                  maxLength={1000}
+                  placeholder="搜索聊天记录"
+                  onChange={(e) => search(e.target.value)}
+                />
+              )}
+              <div className="scroll grow log" ref={box}>
+                {messages
+                  .filter((m) => match(m.text, find))
+                  .map((m, i) => (
+                    <div key={i}>
+                      {(!i || m.time - (messages[i - 1]?.time || 0) > 180000) && (
+                        <p className="tiny center">{chatTime(m.time, true)}</p>
+                      )}
+                      <div className={'row message start ' + (m.from === db.me ? 'mine' : '')}>
+                        <img className="avatar" src={person(m.from).avatar} alt="" />
+                        <div className="bubble copy">
+                          {m.text}
+                          {m.media?.map((media) => (
+                            <button key={media.src} className="photo" onClick={() => view([media])}>
+                              <Asset media={media} />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                {!messages.some((m) => match(m.text, find)) && (
+                  <div className="empty">{find ? '没有找到聊天记录' : '开始聊天吧'}</div>
+                )}
+              </div>
+              <div className="composer stack">
+                <textarea
+                  maxLength={1000}
+                  placeholder={'Enter 换行，Ctrl / Command + Enter 发送'}
+                  value={text}
+                  onChange={(e) => edit(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      send();
+                    }
+                  }}
+                />
+                <div className="between">
+                  <label>
+                    <ImagePlus />
+                    <input
+                      hidden
+                      type="file"
+                      accept="image/*"
+                      onChange={async (e) => {
+                        try {
+                          send(await upload(e.target.files, 1));
+                        } catch (e) {
+                          toast(String(e));
+                        }
+                      }}
+                    />
+                  </label>
+                  <button className="primary" disabled={!text.trim()} onClick={() => send()}>
+                    发送
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      ) : tab === 4 ? (
+        db.announcements.map((n, i) => (
+          <div className="line" key={i}>
+            <img className="avatar large" src="/brand/logo.png" alt="" />
+            <p className="copy">{n}</p>
+          </div>
+        ))
+      ) : tab === 3 ? (
+        db.fans.map((k) => (
+          <div key={k} className="line">
+            <User id={k} info="关注了你" action />
+            {(live ? person(k).canMessage : db.privacy.允许私信 !== '禁止私信') && (
+              <button className="outline" onClick={() => go('/notification/' + k)}>
+                私信
+              </button>
+            )}
+          </div>
+        ))
+      ) : live ? (
+        db.events
+          .filter((e) => e.kind === tab)
+          .map((e) => {
+            const post = db.posts.find((p) => p.id === e.post);
+            return (
+              <div className="line" key={e.id}>
+                <button onClick={() => go('/profile/' + e.actor)}>
+                  <img className="avatar large" src={person(e.actor).avatar} alt="" />
+                </button>
+                <button
+                  className="grow left"
+                  disabled={!post}
+                  onClick={() => go('/post/' + e.post + (e.comment ? '?comment=' + e.comment : ''))}
+                >
+                  <div className="grow">
+                    <div className="row">
+                      <b>{nameOf(e.actor)}</b>
+                      <Tags id={e.actor} />
+                    </div>
+                    <small>
+                      {e.text} · {ago(e.time)}
+                    </small>
+                    <p>
+                      {!post
+                        ? '原内容不可用'
+                        : e.comment
+                          ? (post.comments.find((r) => r.id === e.comment)?.body ?? '评论已删除')
+                          : post.title || post.body}
+                    </p>
+                  </div>
+                  <span className="mini">{post?.media[0] && <Asset media={post.media[0]} />}</span>
+                </button>
+              </div>
+            );
+          })
+      ) : (
+        db.posts
+          .filter((p) => !p.author && (tab === 1 ? p.comments.some((c) => c.author) : p.likes + p.saved > 0))
+          .map((post, i) => {
+            const c = post.comments.find((c) => c.author),
+              uid = tab === 1 ? c?.author || 6 : 1 + (i % 9);
+            return (
+              <div className="line" key={post.id}>
+                <button onClick={() => go('/profile/' + uid)}>
+                  <img className="avatar large" src={person(uid).avatar} alt="" />
+                </button>
+                <button
+                  className="grow left"
+                  onClick={() => go('/post/' + post.id + (tab === 1 && c ? '?comment=' + c.id : ''))}
+                >
+                  <div className="grow">
+                    <div className="row">
+                      <b>{nameOf(uid)}</b>
+                      <Tags id={uid} />
+                    </div>
+                    <small>
+                      {tab === 1 ? '评论了你的帖子' : i % 2 ? '收藏了你的帖子' : '赞了你的帖子'} ·{' '}
+                      {ago(post.time)}
+                    </small>
+                    <p>{tab === 1 ? c?.body : post.title}</p>
+                  </div>
+                  <span className="mini">{post.media[0] && <Asset media={post.media[0]} />}</span>
+                </button>
+              </div>
+            );
+          })
+      )}
+      {memo !== undefined && (
+        <Modal title="添加备注" close={() => setMemo(undefined)}>
+          <input maxLength={12} value={memo} onChange={(e) => setMemo(e.target.value)} />
+          <button
+            className="primary"
+            onClick={() => {
+              if (live) void commit('Remark', { id: target, text: memo });
+              else
+                update((d) => {
+                  d.memo[target] = memo;
+                });
+              setMemo(undefined);
+            }}
+          >
+            保存
+          </button>
+        </Modal>
+      )}
+      {!!preview.length && <Gallery items={preview} exit={() => view([])} />}
+    </div>
+  );
+}

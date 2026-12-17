@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>设计令牌 · Shining!</title>
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--surface);
+        color: var(--ink);
+        font: var(--base)/var(--normal) var(--font);
+      }
+      main,
+      header > div {
+        max-width: 1240px;
+        margin: auto;
+        padding-inline: clamp(18px, 4vw, 60px);
+      }
+      header {
+        border-bottom: var(--edge);
+      }
+      header > div,
+      .row,
+      nav,
+      button,
+      .controls,
+      .title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header > div,
+      .title,
+      .row {
+        justify-content: space-between;
+      }
+      header > div {
+        height: 72px;
+      }
+      header img {
+        width: 100px;
+        display: block;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        border-radius: 10px;
+        background: var(--soft);
+        padding: 9px 14px;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: var(--hover);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+      .title {
+        margin: 40px 0 24px;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 28px;
+        letter-spacing: 0.02em;
+        margin: 0;
+      }
+      p {
+        color: var(--secondary);
+        margin: 6px 0 0;
+        font-size: 14px;
+      }
+      input {
+        width: min(260px, 100%);
+        padding: 11px 16px;
+      }
+      nav {
+        gap: 4px;
+        border-bottom: var(--edge);
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      nav button {
+        position: relative;
+        border-radius: 0;
+        background: transparent;
+        padding: 15px 13px;
+        font-weight: 600;
+        gap: 6px;
+        color: var(--secondary);
+      }
+      nav [aria-selected='true'] {
+        color: var(--accent);
+      }
+      nav [aria-selected='true']:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 3px;
+        border-radius: 4px;
+        background: currentColor;
+      }
+      small {
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--secondary);
+      }
+      nav small {
+        color: inherit;
+        font-size: 12px;
+      }
+      #grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+        padding: 24px 0 68px;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        border: var(--edge);
+        border-radius: 16px;
+        min-width: 0;
+      }
+      .demo {
+        height: 112px;
+        border-radius: 10px;
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+      }
+      .demo.color {
+        border: 1px solid var(--line);
+        background: repeating-conic-gradient(var(--soft) 0 25%, var(--surface) 0 50%) 0 0/18px 18px;
+      }
+      .color i {
+        position: absolute;
+        inset: 0;
+      }
+      section {
+        padding: 13px 6px 6px;
+      }
+      code {
+        display: block;
+        color: var(--secondary);
+        font:
+          13px/1.55 Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+        margin-top: 4px;
+      }
+      .row {
+        gap: 4px;
+      }
+      .row button {
+        background: transparent;
+        font:
+          13px Consolas,
+          monospace;
+        color: var(--link);
+        padding: 5px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: left;
+      }
+      .row button:hover {
+        background: var(--soft);
+      }
+      .block {
+        display: grid;
+        place-items: center;
+        width: 94px;
+        height: 46px;
+        background: var(--accent);
+        border-radius: 8px;
+        color: var(--on-accent);
+        font-style: normal;
+        font-weight: 600;
+      }
+      .track {
+        width: 80%;
+        height: 16px;
+        border-inline: 1px solid var(--muted);
+        background: var(--line);
+      }
+      .track b {
+        display: block;
+        min-width: 1px;
+        height: 100%;
+        background: var(--accent);
+      }
+      .demo small {
+        position: absolute;
+        bottom: 8px;
+        font:
+          12px Consolas,
+          monospace;
+      }
+      .demo.motion:hover .block {
+        transform: translateX(25%);
+      }
+      .demo.motion .block {
+        transform: translateX(-25%);
+      }
+      output {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--surface);
+        border-radius: 30px;
+        padding: 10px 20px;
+      }
+      output:empty {
+        display: none;
+      }
+      @media (max-width: 600px) {
+        .title {
+          margin: 24px 0 12px;
+        }
+        .title input {
+          width: 100%;
+        }
+        header > div {
+          height: 58px;
+        }
+        nav button {
+          padding: 12px 10px;
+        }
+        #grid {
+          gap: 12px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .row {
+          flex-direction: column;
+          align-items: start;
+        }
+        .row button {
+          padding-inline: 0;
+        }
+        section {
+          padding-inline: 2px;
+        }
+        .demo {
+          height: 95px;
+        }
+        .demo span {
+          max-width: 95%;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+        .row b {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <img alt="Shining!" /><button id="theme" type="button">
+          切换深色
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <h1>设计令牌</h1>
+          <p id="intro"></p>
+        </div>
+        <input id="search" type="search" aria-label="搜索全部令牌" placeholder="搜索全部令牌名称、变量或值" />
+      </div>
+      <nav role="tablist" aria-label="令牌分类"></nav>
+      <div id="grid" role="tabpanel"></div>
+    </main>
+    <output aria-live="polite"></output>
+    <script>
+      const defs = {
+        颜色: 'accent 品牌红|accent-hover 品牌悬停|tint 浅色强调|link 文字链接|surface 页面背景|soft 次级背景|hover 悬停背景|surface-faint 微弱底色|ink 正文|secondary 次要文字|muted 辅助文字|subtle 占位文字|on-accent 强调底文字|line 分隔线|bubble 聊天气泡|cinema 媒体背景|shade 蒙层|shade-control 控件蒙层|highlight 高亮|success 成功|info 信息|color-chat 私信|color-comment 评论|color-social 赞和收藏|color-fans 新增关注|color-news 系统通知|hero-shade 官网渐变',
+        文字排版:
+          'font 字体栈|compact 角标|xs 注释|sm 辅助信息|base 正文|md 导航|lg 小标题|xl 标题|hero-size 官网大标题|bold 强调字重|normal 正文行高|tight 紧凑行高',
+        间距:
+          [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20].map((n) => 's' + n + ' 间距×' + n).join('|') +
+          '|gap 瀑布流间距|gutter 页面边距|profile-gap 个人信息间距|section-gap 官网分区间距|side-inset 导航内边距',
+        圆角与边框:
+          'popup-edge 菜单圆角|sm-radius 小圆角|radius 卡片圆角|rounded-field 表单圆角|panel 面板圆角|round 胶囊圆角|edge 细边框|hairline 分隔线宽|ring-width 圆环粗细',
+        阴影与层级:
+          'card-shadow 卡片阴影|menu-shadow 菜单阴影|float 悬浮阴影|focus 焦点光环|sticky 吸顶层|float-layer 悬浮层|overlay 遮罩层',
+        布局尺寸:
+          'max 页面最大宽度|rail 侧边栏|top 顶栏高度|bar 底栏高度|search 搜索框|dialog 对话框|small-dialog 小对话框|drawer 抽屉宽度|popup 弹出菜单|brand-width 标志宽度|avatar 头像|portrait 个人头像|dot 红点|chat-list 会话列表宽度|chat-height 对话高度|chat-input 消息输入区|chat-size 会话头像|chat-badge 消息角标|thumbnail 缩略图|cover-width 封面|editor-height 正文编辑区|crop-width 裁剪区|admin-width 管理面板|field-width 表单宽度|bio-width 个人简介|hero-logo 官网标志|site-width 官网内容|site-photo 官网配图|storage-size 存储图表|notice-height 通知高度|footer-height 操作栏高度|flow-height 内容区高度|pill-min 按钮最小宽度|video-icon 视频图标',
+        动效与状态:
+          'speed 通用过渡|site-duration 官网过渡|fast 快速过渡|press 按压缩放|zoom 悬停放大|disabled 禁用透明度|percent 存储占比|hero-filter 官网标志滤镜',
+      };
+      document.querySelector('header img').src =
+        location.protocol === 'file:' ? './static/brand/rectangle-logo.png' : '/brand/rectangle-logo.png';
+      const root = document.documentElement,
+        $ = (s) => document.querySelector(s),
+        nav = $('nav'),
+        grid = $('#grid'),
+        search = $('#search'),
+        theme = $('#theme');
+      const groups = Object.entries(defs).map(([title, s]) => ({
+        title,
+        items: s.split('|').map((pair) => pair.split(' ')),
+      }));
+      let tab = Math.max(
+          0,
+          groups.findIndex((g) => encodeURIComponent(g.title) === location.hash.slice(1)),
+        ),
+        timer;
+      function make(parent, tag, text, cls) {
+        const el = document.createElement(tag);
+        if (text) el.textContent = text;
+        if (cls) el.className = cls;
+        parent.append(el);
+        return el;
+      }
+      function preview(el, k, v, i) {
+        if (i === 0) {
+          el.classList.add('color');
+          make(el, 'i').style.background = v;
+          return;
+        }
+        if (i === 1) {
+          const s = make(el, 'span', '晒你 Aa 09');
+          if (k === 'bold') s.style.fontWeight = v;
+          else if (k === 'normal' || k === 'tight') {
+            s.style.lineHeight = v;
+            s.innerText = '晒你动漫社\nShining!';
+          } else if (k === 'font') s.style.fontFamily = v;
+          else s.style.fontSize = 'min(' + v + ', 30px)';
+          if (k === 'hero-size') make(el, 'small', '预览上限 30px');
+          return;
+        }
+        if (i === 2 || i === 5) {
+          const m = make(el, 'i');
+          m.style.cssText = 'position:absolute;visibility:hidden;width:' + v;
+          const px = Math.round(m.getBoundingClientRect().width * 10) / 10;
+          m.remove();
+          const track = make(el, 'div', '', 'track');
+          const bar = make(track, 'b');
+          if (!px) bar.style.minWidth = '0';
+          bar.style.width = Math.min(100, (px / (i === 2 ? 160 : 1920)) * 100) + '%';
+          make(el, 'small', px + ' px');
+          return;
+        }
+        const sample = make(el, 'i', '', 'block'),
+          s = sample.style;
+        if (i === 3) {
+          if (k === 'edge' || k === 'hairline') {
+            s.background = 'var(--surface)';
+            s.border = k === 'edge' ? v : v + ' solid var(--accent)';
+          } else if (k === 'ring-width') {
+            s.width = s.height = '66px';
+            s.borderRadius = '50%';
+            s.background = 'none';
+            s.border = v + ' solid var(--accent)';
+          } else s.borderRadius = v;
+          return;
+        }
+        if (i === 4) {
+          s.background = 'var(--surface)';
+          s.color = 'var(--ink)';
+          if (/^[0-9]+$/.test(v)) {
+            s.boxShadow = '-10px 9px var(--tint),-20px 18px var(--accent)';
+            sample.textContent = 'z-index ' + v;
+          } else s.boxShadow = v;
+          return;
+        }
+        if (k === 'disabled') {
+          s.opacity = v;
+          sample.textContent = '不可用';
+        } else if (k === 'hero-filter') {
+          el.style.background = 'var(--cinema)';
+          sample.replaceWith($('header img').cloneNode());
+          Object.assign(el.lastChild.style, { filter: v, width: '100px' });
+        } else if (k === 'percent') {
+          sample.textContent = v;
+          s.background = 'var(--secondary)';
+        } else {
+          sample.textContent = '悬停预览';
+          s.transition = 'transform ' + (k === 'zoom' || k === 'press' ? 'var(--speed)' : v);
+          if (k === 'zoom' || k === 'press') {
+            el.onpointerenter = () => (s.transform = 'scale(' + v + ')');
+            el.onpointerleave = () => (s.transform = '');
+          } else el.classList.add('motion');
+        }
+      }
+      function select(i) {
+        tab = i;
+        search.value = '';
+        history.replaceState(null, '', '#' + groups[i].title);
+        render();
+        nav.children[i].focus();
+        nav.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      groups.forEach(({ title, items }, i) => {
+        const b = make(nav, 'button', title);
+        make(b, 'small', String(items.length));
+        b.setAttribute('role', 'tab');
+        b.onclick = () => select(i);
+        b.onkeydown = (e) => {
+          if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            select((i + (e.key === 'ArrowLeft' ? -1 : 1) + groups.length) % groups.length);
+          }
+        };
+      });
+      function render() {
+        const styles = getComputedStyle(root),
+          q = search.value.toLowerCase().trim();
+        grid.replaceChildren();
+        groups.forEach(({ items, title }, i) => {
+          const b = nav.children[i];
+          b.setAttribute('aria-selected', String(!q && i === tab));
+          b.tabIndex = i === tab ? 0 : -1;
+          if (!q && tab !== i) return;
+          for (const [key, name] of items) {
+            const variable = '--' + key,
+              v = styles.getPropertyValue(variable).trim();
+            if (q && !(variable + name + v + title).toLowerCase().includes(q)) continue;
+            const card = make(grid, 'article'),
+              demo = make(card, 'div', '', 'demo');
+            preview(demo, key, v, i);
+            const section = make(card, 'section'),
+              line = make(section, 'div', '', 'row');
+            make(line, 'b', name);
+            const button = make(line, 'button', variable);
+            button.title = '复制 var(' + variable + ')';
+            button.onclick = async () => {
+              const str = 'var(' + variable + ')';
+              try {
+                await navigator.clipboard.writeText(str);
+                $('output').textContent = '已复制 ' + str;
+                clearTimeout(timer);
+                timer = setTimeout(() => ($('output').textContent = ''), 2000);
+              } catch {
+                prompt('复制令牌', str);
+              }
+            };
+            make(section, 'code', v);
+          }
+        });
+        $('#intro').textContent =
+          (q
+            ? '找到 ' + grid.childElementCount + ' 个匹配项'
+            : '共 ' + groups.reduce((n, g) => n + g.items.length, 0) + ' 个令牌') +
+          ' · 点击变量名复制 CSS 引用';
+        if (!grid.childElementCount) make(grid, 'p', '未找到匹配项，请尝试其他关键词。');
+      }
+      theme.onclick = () => {
+        const dark = root.dataset.dark !== 'true';
+        root.dataset.dark = String(dark);
+        theme.textContent = dark ? '切换浅色' : '切换深色';
+        render();
+      };
+      search.oninput = render;
+      window.addEventListener('resize', render);
+      render();
+    </script>
+  </body>
+</html>

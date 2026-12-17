@@ -1,0 +1,18 @@
+{
+  "name": "Shining!",
+  "start": "npm run dev",
+  "check": "npm run check",
+  "audit": "npm run audit",
+  "regression": "npm test",
+  "full": "npm run full",
+  "adapter": "tests/adapter.mjs",
+  "layers": [
+    "display",
+    "business",
+    "interaction",
+    "flow"
+  ],
+  "page": "/tests",
+  "workbench": "npm run workbench",
+  "notes": "独立范围见 tests/inventory.mjs，场景 ID 为 scenario.<稳定用例键>。Playwright 通过本机 Vite 和 Chromium 执行前端模拟与独立 Go、PostgreSQL 后端联调，CHROMIUM_PATH 可指定浏览器。执行会更新 test-results/current.json，全量另存不可变报告，缺少人工视觉基线时阻塞。"
+}

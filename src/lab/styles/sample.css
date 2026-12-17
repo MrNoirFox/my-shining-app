@@ -1,0 +1,14 @@
+/* Keep the original controls and their state while isolating the selected region. */
+[data-live-preview='assets'] .viewEditor .form > :not(.mediaRow, :has(+ .mediaRow)),
+[data-live-preview='assets'] .viewEditor .actions,
+[data-live-preview='chat'] .viewInbox > .tabs,
+[data-live-preview='alerts'] .viewInbox > .tabs > :first-child,
+[data-live-preview]:is(
+    [data-live-preview='moderate'],
+    [data-live-preview='announcement'],
+    [data-live-preview='certification']
+  )
+  .viewManage
+  > .tabs {
+  display: none;
+}

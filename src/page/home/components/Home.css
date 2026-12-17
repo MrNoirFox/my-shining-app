@@ -1,0 +1,86 @@
+@scope (.viewHome) {
+  .categories {
+    position: sticky;
+    top: var(--top);
+    z-index: var(--sticky);
+    background: var(--surface);
+    padding: var(--s3) 0 var(--s5);
+  }
+  .filter > .tab {
+    padding-right: var(--s2);
+    font-size: var(--base);
+  }
+  .filter .popup {
+    min-width: 0;
+    width: var(--popup);
+    max-height: 65dvh;
+    overflow: auto;
+  }
+  .authors {
+    margin-bottom: var(--s4);
+  }
+  .skeleton {
+    display: flex;
+    gap: var(--gap);
+  }
+  .skeleton div {
+    flex: 1;
+    aspect-ratio: 3/4;
+    background: var(--soft);
+    border-radius: var(--radius);
+  }
+  @media (max-width: 760px) {
+    .categories {
+      gap: 0;
+      padding: var(--s1) 0 var(--s3);
+    }
+    .filter > .tab {
+      gap: var(--s1);
+      padding-inline: var(--s2);
+    }
+    .skeleton div:nth-child(n + 3) {
+      display: none;
+    }
+  }
+}
+@scope (.viewHome) {
+  .userRow {
+    padding: var(--s5);
+    border-radius: var(--radius);
+  }
+  .userRow:hover {
+    background: var(--soft);
+  }
+  .filter .popup {
+    width: var(--dialog);
+    border-radius: var(--popup-edge);
+    box-shadow: var(--menu-shadow);
+  }
+  .filter input {
+    width: 45%;
+    background: var(--surface);
+    border: var(--edge);
+    padding: var(--s2);
+  }
+  .filter .pill {
+    border-radius: var(--popup-edge);
+    padding-inline: var(--s4);
+  }
+  .filter .pill.accent {
+    background: var(--tint);
+  }
+  .categories {
+    padding-bottom: var(--s4);
+  }
+  .categories .strip .tab {
+    padding-inline: clamp(var(--s2), 0.9vw, var(--s4));
+  }
+  @media (max-width: 760px) {
+    .categories .strip .tab {
+      padding-inline: var(--s3);
+    }
+    .userRow {
+      padding-inline: 0;
+    }
+  }
+}

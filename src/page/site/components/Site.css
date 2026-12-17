@@ -1,0 +1,130 @@
+@scope (.viewSite) {
+  header {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s6);
+    position: relative;
+    color: var(--on-accent);
+    background: var(--cinema);
+  }
+  .backdrop,
+  .backdrop:after {
+    position: absolute;
+    inset: 0;
+  }
+  .backdrop:after {
+    content: '';
+    background: var(--hero-shade);
+  }
+  .wordmark {
+    width: var(--hero-logo);
+    filter: var(--hero-filter);
+  }
+  header h1,
+  header button,
+  .wordmark {
+    position: relative;
+    opacity: 0;
+    transition: opacity var(--site-duration);
+  }
+  header.ready > * {
+    opacity: 1;
+  }
+  .watch,
+  .down {
+    color: var(--on-accent);
+    font-size: var(--md);
+  }
+  .watch {
+    border: var(--edge);
+    border-radius: var(--round);
+    padding: var(--s3) var(--s6);
+    background: var(--shade);
+  }
+  header .down {
+    position: absolute;
+    bottom: var(--s8);
+    flex-direction: column;
+  }
+  nav {
+    position: fixed;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    background: var(--surface);
+    padding-inline: var(--gutter);
+    height: var(--top);
+    transform: translateY(-100%);
+    transition: transform var(--speed);
+    z-index: var(--float-layer);
+    border-bottom: var(--edge);
+  }
+  nav.visible,
+  nav:focus-within {
+    transform: none;
+  }
+  nav img,
+  footer img {
+    width: var(--brand-width);
+  }
+  main {
+    max-width: var(--site-width);
+    margin: auto;
+    padding-inline: var(--gutter);
+  }
+  section {
+    padding-block: var(--section-gap);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s8);
+    border-bottom: var(--edge);
+    scroll-margin-top: var(--top);
+  }
+  h2 {
+    font-size: var(--hero-size);
+    line-height: var(--tight);
+  }
+  p {
+    font-size: var(--lg);
+    max-width: var(--bio-width);
+  }
+  .feature {
+    display: flex;
+    gap: var(--profile-gap);
+    align-items: center;
+  }
+  .feature > * {
+    flex: 1;
+  }
+  .reverse {
+    flex-direction: row-reverse;
+  }
+  .art {
+    height: var(--site-photo);
+    border-radius: var(--panel);
+    overflow: hidden;
+  }
+  .avatar {
+    overflow: hidden;
+  }
+  footer {
+    padding-block: var(--s12);
+  }
+  @media (max-width: 760px) {
+    .feature {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .art {
+      flex: auto;
+    }
+    section {
+      gap: var(--s5);
+    }
+  }
+}

@@ -1,0 +1,55 @@
+/*
+ * 测试页预览区域
+ *
+ * 职责：固定「中间是预览区域」的布局。
+ * 边界：预览内容由工作台传入；这里不解释业务载荷。
+ */
+
+/* 预览区：主区中栏，滚动内容与底部操作分开 */
+.testPreview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  container-type: inline-size;
+  background: var(--test-surface);
+}
+
+/* 预览滚动区 */
+.testPreviewScroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+
+/* 预览内容流 */
+.testPreviewFlow {
+  padding: 20px 24px 8px;
+}
+
+/* 预览内容列：中间固定列宽 */
+.testPreviewColumn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: min(calc(100cqw - 48px), clamp(680px, 64cqw, 900px));
+  margin: 0 auto;
+  gap: 22px;
+}
+
+/* 一条预览内容 */
+.testPreviewTurn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 预览正文钩子容器 */
+.testPreviewBody {
+  padding-left: 10px;
+}

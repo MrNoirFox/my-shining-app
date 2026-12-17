@@ -1,0 +1,31 @@
+/*
+ * 主题覆盖示例
+ *
+ * 职责：演示把测试页从粉色改成蓝色主题。
+ * 边界：只覆盖基础令牌；派生色由 tokens.css 自动计算。
+ */
+
+.testFrame {
+  --test-accent: #3f74e8;
+  --test-accent-2: #7a5bd6;
+  --test-surface: #fff;
+  --test-surface-alt: #f4f6fb;
+  --test-surface-sunken: #edf1f9;
+  --test-ink: #1f2430;
+  --test-ink-strong: #151922;
+  --test-ink-body: #3c4454;
+  --test-ink-muted: #697386;
+  --test-ink-weak: #919aab;
+  --test-line: #e5e9f1;
+  --test-line-strong: #cfd6e4;
+  --test-ok: #2f9e72;
+  --test-warn: #b2761b;
+  --test-danger: #c0394b;
+  --test-interactive: #3b82f6;
+}
+
+/* 目标项目已有品牌色时，也可以直接用变量接入 */
+.testFrame.with-brand-color {
+  --test-accent: var(--brand-primary, #3f74e8);
+  --test-accent-2: var(--brand-secondary, var(--test-accent));
+}
