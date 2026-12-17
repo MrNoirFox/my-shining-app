@@ -85,3 +85,41 @@
     }
   }
 }
+
+:root .viewManage .batchBox {
+  margin: var(--s3) 0;
+}
+:root .viewManage .line:has(input:checked) {
+  background: var(--tint);
+  border-radius: var(--s3);
+}
+:root .viewManage .line:has(input[type='checkbox']) {
+  padding-inline: var(--s3);
+  transition: background var(--fast);
+}
+:root .viewManage .tab.current {
+  color: var(--focus-ink);
+  background: var(--tint);
+}
+:root .viewManage .wrap:has(.roleSubmit) {
+  gap: var(--space-10);
+}
+.roleSubmit {
+  min-height: var(--s10);
+}
+@media (max-width: 760px) {
+  :root .viewManage .wrap:has(.roleSubmit) input {
+    width: 100%;
+  }
+  :root .viewManage .line:has(input[type='checkbox']) {
+    padding-inline: var(--s1);
+    gap: var(--s2);
+  }
+  :root .viewManage .line:has(input[type='checkbox']) > b {
+    white-space: nowrap;
+    font-size: var(--xs);
+  }
+}
+:root .viewManage .tabs {
+  gap: var(--s2);
+}

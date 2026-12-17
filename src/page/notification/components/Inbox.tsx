@@ -1,3 +1,5 @@
+import { Mark } from '@/components/feedback';
+import { submission } from '@/store';
 import { useRef, useState, useEffect } from 'react';
 import { ArrowLeft, ImagePlus, Pin, BellOff, Menu, Heart, Search, Trash2 } from 'lucide-react';
 import {
@@ -18,7 +20,7 @@ import {
 } from '@/store';
 import { ago, chatTime, match, switchId } from '@/utils';
 import { User, Follow, Tags, Modal } from '@/components/shared';
-import { Asset, Gallery, upload } from '@/components/media';
+import { Asset, Gallery, upload, openPicker } from '@/components/media';
 import type { Media } from '@/types';
 import './Inbox.css';
 const tabs = ['我的消息', '评论和 @', '赞和收藏', '新增关注', '晒你通知'];
@@ -44,10 +46,11 @@ export default function Inbox({ id }: { id: number }) {
     );
   const unread = db.settings.收到私信 ? db.unread.filter((k) => !db.muted.includes(k)).length : 0;
   const messages = db.chats[target] || [];
+  const unsent = useRef<Record<number, string>>({});
   function select(k: number) {
     setTarget(k);
     search('');
-    edit('');
+    edit(unsent.current[k] || '');
     setMenu(0);
     setFind(false);
     if (live) {
@@ -67,14 +70,65 @@ export default function Inbox({ id }: { id: number }) {
       void commit('Conversation', { kind: 'read', id: target });
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages, target, tab]);
-  async function send(media?: Media[]) {
-    const q = text.trim();
-    if (!q && !media?.length) return;
+  type Outgoing = { q: string; media?: Media[]; send: ReturnType<typeof submission>; error?: string };
+  const [outbox, saveOut] = useState<Record<number, Outgoing>>({});
+  const [attaching, waitForPhoto] = useState(false);
+  const [sent, acknowledge] = useState<{ target: number }>();
+  const pending = outbox[target],
+    error = !!pending?.error,
+    sending = !!pending && !error;
+  const current = useRef(target);
+  current.current = target;
+  useEffect(() => {
+    if (sent) {
+      const timer = setTimeout(() => acknowledge(undefined), 2400);
+      return () => clearTimeout(timer);
+    }
+  }, [sent]);
+  useEffect(() => {
+    if (box.current && pending) box.current.scrollTop = box.current.scrollHeight;
+  }, [pending, target]);
+  function discard() {
+    saveOut((s) => {
+      const n = { ...s };
+      delete n[target];
+      return n;
+    });
+  }
+  async function send(media?: Media[], retry = false) {
+    if (attaching || sending || (pending && !retry) || !target) return;
+    const item: Outgoing = retry
+      ? { ...pending, error: undefined }
+      : { q: text.trim(), media, send: submission() };
+    const { q } = item;
+    if (!q && !item.media?.length) return;
+    acknowledge(undefined);
+    if (!retry) {
+      delete unsent.current[target];
+      edit('');
+    }
     if (live) {
-      if (!(await commit('Message', { id: target, body: q, media }))) return;
-    } else dispatch(actions.message({ id: target, message: { from: 0, text: q, time: Date.now(), media } }));
-    edit('');
-    search('');
+      saveOut((s) => ({ ...s, [target]: item }));
+      const result = await item.send('Message', { id: target, body: q, media: item.media });
+      if (!result.ok) {
+        saveOut((s) => ({
+          ...s,
+          [target]: { ...item, error: result.uncertain ? '发送结果待确认' : result.error },
+        }));
+        return;
+      }
+      discard();
+    } else
+      dispatch(
+        actions.message({
+          id: target,
+          message: { from: db.me, text: q, time: Date.now(), media: item.media },
+        }),
+      );
+    if (current.current === target) {
+      search('');
+      acknowledge({ target });
+    }
   }
   function options(k: number) {
     return (
@@ -190,7 +244,14 @@ export default function Inbox({ id }: { id: number }) {
                       </span>
                       <span className="between">
                         <small className="clip">
-                          {last?.text || (last?.media ? '图片消息' : '暂无消息')}
+                          {k !== target && unsent.current[k] ? (
+                            <>
+                              <span className="accent">[草稿] </span>
+                              {unsent.current[k]}
+                            </>
+                          ) : (
+                            last?.text || (last?.media ? '图片消息' : '暂无消息')
+                          )}
                         </small>
                         <span className="row muted">
                           {db.pinned.includes(k) && <Pin size={13} />}
@@ -268,7 +329,12 @@ export default function Inbox({ id }: { id: number }) {
                       )}
                       <div className={'row message start ' + (m.from === db.me ? 'mine' : '')}>
                         <img className="avatar" src={person(m.from).avatar} alt="" />
-                        <div className="bubble copy">
+                        <div
+                          className="bubble copy"
+                          data-recent={
+                            m.from === db.me && i === messages.length - 1 && sent?.target === target
+                          }
+                        >
                           {m.text}
                           {m.media?.map((media) => (
                             <button key={media.src} className="photo" onClick={() => view([media])}>
@@ -279,16 +345,47 @@ export default function Inbox({ id }: { id: number }) {
                       </div>
                     </div>
                   ))}
-                {!messages.some((m) => match(m.text, find)) && (
+                {pending && (
+                  <div className="row message start mine pendingBubble">
+                    <img className="avatar" src={person(db.me).avatar} alt="" />
+                    <div className="bubble copy" data-error={error}>
+                      {pending.q}
+                      {pending.media?.map((m) => (
+                        <button key={m.src} className="photo" onClick={() => view([m])}>
+                          <Asset media={m} />
+                        </button>
+                      ))}
+                      <small role="status">
+                        <Mark phase={error ? 'error' : 'busy'} />
+                        {pending.error || '发送中'}
+                        {error && (
+                          <>
+                            <button onClick={() => send(undefined, true)}>重试</button>
+                            <button onClick={discard}>移除</button>
+                          </>
+                        )}
+                      </small>
+                    </div>
+                  </div>
+                )}
+                {!pending && !messages.some((m) => match(m.text, find)) && (
                   <div className="empty">{find ? '没有找到聊天记录' : '开始聊天吧'}</div>
                 )}
               </div>
-              <div className="composer stack">
+              <div className="composer stack" data-failed={!!(error && pending)}>
                 <textarea
                   maxLength={1000}
-                  placeholder={'Enter 换行，Ctrl / Command + Enter 发送'}
+                  aria-label="输入私信"
+                  placeholder={
+                    matchMedia('(max-width:760px)').matches ? '发消息…' : '输入消息，Ctrl / ⌘ + Enter 发送'
+                  }
+                  rows={1}
                   value={text}
-                  onChange={(e) => edit(e.target.value)}
+                  readOnly={attaching}
+                  onChange={(e) => {
+                    unsent.current[target] = e.target.value;
+                    edit(e.target.value);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
                       e.preventDefault();
@@ -297,22 +394,45 @@ export default function Inbox({ id }: { id: number }) {
                   }}
                 />
                 <div className="between">
-                  <label>
-                    <ImagePlus />
+                  <label
+                    tabIndex={0}
+                    role="button"
+                    aria-label="发送图片"
+                    onKeyDown={openPicker}
+                    inert={!!pending || attaching}
+                  >
+                    {attaching ? <Mark phase="busy" /> : <ImagePlus />}
                     <input
                       hidden
                       type="file"
                       accept="image/*"
                       onChange={async (e) => {
                         try {
-                          send(await upload(e.target.files, 1));
+                          waitForPhoto(true);
+                          const files = e.target.files;
+                          const chosen = await upload(files, 1);
+                          e.target.value = '';
+                          if (chosen.length && target === current.current) void send(chosen);
+                          else if (chosen.length) toast('已切换会话，图片未发送');
                         } catch (e) {
                           toast(String(e));
+                        } finally {
+                          waitForPhoto(false);
                         }
                       }}
                     />
                   </label>
-                  <button className="primary" disabled={!text.trim()} onClick={() => send()}>
+                  {sent?.target === target && (
+                    <small className="sendStatus" role="status">
+                      <Mark phase="done" />
+                      已发送
+                    </small>
+                  )}
+                  <button
+                    className="primary"
+                    disabled={attaching || !!pending || !text.trim()}
+                    onClick={() => send()}
+                  >
                     发送
                   </button>
                 </div>

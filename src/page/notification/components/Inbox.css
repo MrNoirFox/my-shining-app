@@ -237,3 +237,201 @@
     padding-bottom: var(--bar);
   }
 }
+
+:root .viewInbox .badge {
+  animation: unveil var(--feedback-time) ease-out;
+  font-variant-numeric: tabular-nums;
+}
+:root .viewInbox section {
+  animation: settle var(--panel-time) var(--ease);
+}
+:root .viewInbox .bubble[data-recent='true'] {
+  animation: unveil var(--panel-time) var(--ease);
+  transform-origin: 100% 80%;
+}
+:root .viewInbox .composer textarea:focus {
+  box-shadow: var(--focus);
+}
+:root .viewInbox .contact {
+  transition:
+    background var(--feedback-time),
+    box-shadow var(--fast);
+}
+.pendingBubble small,
+.sendStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.pendingBubble button {
+  color: var(--focus-ink);
+  font-weight: 600;
+}
+.pendingBubble {
+  animation: settle var(--feedback-time) ease-out;
+}
+.pendingBubble small {
+  justify-content: flex-end;
+  font-size: var(--xs);
+  margin-top: var(--space-6);
+}
+.pendingBubble .bubble {
+  border: var(--hairline) dashed var(--accent);
+}
+.sendStatus {
+  margin-left: auto;
+}
+:root .viewInbox .pendingBubble .bubble {
+  max-width: 80%;
+}
+:root .viewInbox .composer {
+  padding: var(--space-14) var(--space-18);
+  gap: var(--space-9);
+}
+:root .viewInbox .composer textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: var(--composer-min);
+  max-height: calc(41.25 * var(--s1));
+  padding: var(--space-13) calc(3.75 * var(--s1));
+  font-size: var(--base);
+  line-height: 1.6;
+  border-radius: calc(3.75 * var(--s1));
+  background: var(--subtle-ui);
+}
+:root .viewInbox .composer .between {
+  padding: 0;
+  border: 0;
+}
+:root .viewInbox .composer .primary {
+  min-height: calc(9.25 * var(--s1));
+  min-width: var(--composer-min);
+}
+:root .viewInbox .composer label {
+  display: grid;
+  place-items: center;
+  width: var(--mini-action);
+  height: var(--mini-action);
+  border-radius: 50%;
+  color: var(--secondary);
+  cursor: pointer;
+}
+:root .viewInbox .composer label:hover {
+  background: var(--soft);
+}
+:root .viewInbox .composer textarea:focus {
+  box-shadow: inset 0 0 0 var(--hairline) color-mix(in srgb, var(--accent) 48%, transparent);
+  background: var(--surface);
+}
+:root .viewInbox .message {
+  gap: var(--space-11);
+  line-height: 1.65;
+}
+:root .viewInbox .message > .avatar {
+  width: calc(8.5 * var(--s1));
+  height: calc(8.5 * var(--s1));
+}
+:root .viewInbox .message .bubble {
+  border-radius: var(--s1) var(--s4) var(--s4) var(--s4);
+  padding: var(--space-10) var(--space-14);
+}
+:root .viewInbox .mine .bubble {
+  border-radius: var(--s4) var(--s1) var(--s4) var(--s4);
+}
+:root .viewInbox .mine .bubble[data-error='true'] {
+  color: var(--ink);
+  background: var(--soft);
+  border: var(--hairline) solid color-mix(in srgb, var(--accent) 46%, transparent);
+}
+:root .viewInbox .mine .bubble[data-error='true'] small {
+  color: var(--focus-ink);
+  gap: var(--s2);
+}
+:root .viewInbox .pendingBubble small button {
+  min-height: calc(7.5 * var(--s1));
+  padding-inline: var(--space-6);
+}
+:root .viewInbox .message .bubble[data-error='true'] small button:last-child {
+  color: var(--secondary);
+}
+:root .viewInbox .contact {
+  border-radius: var(--space-14);
+}
+:root .viewInbox .head {
+  min-height: var(--s16);
+}
+:root .viewInbox .head > .icon {
+  min-width: var(--mini-action);
+  min-height: var(--mini-action);
+}
+:root .viewInbox .sendStatus {
+  font-size: var(--xs);
+}
+:root .viewInbox .contact .clip {
+  line-height: 1.6;
+}
+@media (max-width: 760px) {
+  :root .viewInbox .composer {
+    display: grid;
+    grid-template-columns: var(--space-36) 1fr auto;
+    gap: var(--s2);
+    align-items: end;
+    padding: var(--space-10) var(--s3) calc(var(--space-10) + env(safe-area-inset-bottom));
+  }
+  :root .viewInbox .composer .between {
+    display: contents;
+  }
+  :root .viewInbox .composer textarea {
+    min-height: var(--space-42);
+    max-height: var(--text-limit);
+    padding: var(--space-9) var(--s3);
+    grid-column: 2;
+    grid-row: 1;
+    font-size: var(--base);
+    width: 100%;
+  }
+  :root .viewInbox .composer .primary {
+    min-height: var(--s10);
+    min-width: calc(15 * var(--s1));
+    grid-column: 3;
+    grid-row: 1;
+    padding-inline: var(--space-14);
+  }
+  :root .viewInbox .composer label {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: var(--space-42);
+  }
+  :root .viewInbox .composer .sendStatus {
+    position: absolute;
+    right: var(--s4);
+    bottom: 100%;
+    background: var(--surface);
+    padding: var(--s1) var(--space-9);
+    border-radius: var(--s3);
+    box-shadow: var(--raised);
+  }
+  :root .viewInbox .composer {
+    position: relative;
+  }
+  :root .viewInbox .message > .avatar {
+    width: calc(7.75 * var(--s1));
+    height: calc(7.75 * var(--s1));
+  }
+  :root .viewInbox .log {
+    padding: var(--s3);
+  }
+  :root .viewInbox .head {
+    padding: var(--space-9) var(--space-10);
+  }
+  :root .viewInbox .head .large {
+    width: var(--mini-action);
+    height: var(--mini-action);
+  }
+  :root .viewInbox .head > .icon {
+    min-width: calc(8.75 * var(--s1));
+  }
+  :root .viewInbox .message .bubble {
+    padding: var(--space-9) var(--s3);
+  }
+}

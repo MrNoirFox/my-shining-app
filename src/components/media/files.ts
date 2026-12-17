@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { live, uploadAsset } from '@/api/client';
 import { get, set, del, keys } from 'idb-keyval';
 import { sample } from '@/store/storage';
@@ -50,7 +51,7 @@ async function compress(file: File) {
   const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/webp', 0.9));
   return blob && blob.size < file.size ? blob : file;
 }
-export async function upload(files: FileList | null, limit = 20): Promise<Media[]> {
+export async function upload(files: FileList | readonly File[] | null, limit = 20): Promise<Media[]> {
   const input = Array.from(files || []);
   if (input.length > limit) throw Error('超出可添加的媒体数量');
   const media: Media[] = [];
@@ -62,4 +63,10 @@ export async function upload(files: FileList | null, limit = 20): Promise<Media[
     media.push({ src: await save(video ? file : await compress(file)), video });
   }
   return media;
+}
+
+export function openPicker(event: KeyboardEvent<HTMLLabelElement>) {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  event.currentTarget.querySelector<HTMLInputElement>('input[type=file]:enabled')?.click();
 }

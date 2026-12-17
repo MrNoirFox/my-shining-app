@@ -172,3 +172,190 @@
     margin-left: 0;
   }
 }
+
+:root .viewEditor .mediaRow .rel {
+  animation: settle var(--panel-time) var(--ease);
+}
+:root .viewEditor .actions {
+  row-gap: var(--space-9);
+}
+:root .viewEditor .actions .validation {
+  width: 100%;
+  margin: 0;
+}
+:root .viewEditor .slot:hover {
+  box-shadow: var(--focus);
+}
+:root .viewEditor .slot {
+  transition:
+    background var(--feedback-time),
+    box-shadow var(--fast);
+}
+.draftLine,
+.draftLine span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.draftLine span {
+  white-space: nowrap;
+}
+.draftLine .ready {
+  color: var(--focus-ink);
+  font-weight: 600;
+}
+.draftLine {
+  font-size: var(--sm);
+  color: var(--secondary);
+  width: 100%;
+  gap: var(--space-14);
+  min-height: calc(6.5 * var(--s1));
+}
+.draftLine span {
+  margin-right: auto;
+}
+.draftLine button {
+  gap: var(--s1);
+}
+@media (max-width: 760px) {
+  .draftLine {
+    font-size: var(--xs);
+    gap: var(--space-9);
+  }
+}
+:root .viewEditor .slot:has(input:disabled) {
+  cursor: progress;
+  opacity: 0.55;
+}
+:root .viewEditor .draftLine {
+  padding-block: var(--space-2);
+}
+:root .viewEditor .actions .validation {
+  padding-inline: 0;
+}
+:root .viewEditor .media .popup {
+  border: var(--soft-border);
+  border-radius: var(--s4);
+  box-shadow: var(--popup-shadow);
+}
+:root .viewEditor .slot {
+  border-radius: var(--space-13);
+  border: var(--hairline) dashed color-mix(in srgb, var(--ink) 20%, var(--surface));
+  color: var(--secondary);
+  background: var(--subtle-ui);
+  transition:
+    background var(--feedback-time),
+    border var(--feedback-time);
+}
+:root .viewEditor .slot:has(.asset) {
+  border: 0;
+}
+:root .viewEditor .slot:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+:root .viewEditor h3 {
+  font-size: var(--md);
+  line-height: 1.5;
+}
+:root .viewEditor .form {
+  gap: var(--space-14);
+}
+:root .viewEditor .form .wrap:first-child {
+  gap: var(--space-7);
+}
+:root .viewEditor .title input,
+:root .viewEditor .mentions textarea {
+  font-size: var(--base);
+}
+:root .viewEditor .title:focus-within,
+:root .viewEditor .mentions textarea:focus {
+  box-shadow: 0 0 0 var(--space-2) color-mix(in srgb, var(--accent) 44%, transparent);
+}
+:root .viewEditor .title input:focus {
+  box-shadow: none;
+}
+:root .viewEditor .actions {
+  gap: var(--space-10);
+  padding: var(--s3) var(--space-22);
+}
+:root .viewEditor .actions button {
+  font-size: var(--body-small);
+}
+:root .viewEditor .actions .draftLine button {
+  font-size: var(--sm);
+  min-height: var(--space-28);
+}
+:root .viewEditor .actions .primary {
+  margin-left: auto;
+  min-width: var(--text-limit);
+}
+:root .viewEditor .actions .validation {
+  margin: 0;
+  padding: var(--space-9) var(--s3);
+  border-radius: var(--space-10);
+  background: var(--tint);
+  color: var(--focus-ink);
+}
+:root .viewEditor .actions .draftLine .ready {
+  color: var(--ink);
+}
+:root .viewEditor .actions .draftLine .ready svg {
+  color: var(--success);
+}
+:root .viewEditor .form select {
+  min-height: var(--space-42);
+  border-radius: var(--space-11);
+  padding-inline: var(--s3);
+}
+:root .viewEditor .media .remove {
+  min-height: var(--space-28);
+  min-width: var(--space-28);
+  backdrop-filter: blur(var(--s2));
+}
+@media (max-width: 760px) {
+  :root .viewEditor .form {
+    padding: var(--s3) var(--space-5);
+    gap: var(--s3);
+  }
+  :root .viewEditor .form > .wrap:first-child small {
+    font-size: var(--xs);
+    line-height: 1.65;
+  }
+  :root .viewEditor .actions {
+    padding: var(--s2) var(--space-3) var(--space-10);
+    gap: var(--space-7);
+  }
+  :root .viewEditor .actions .draftLine {
+    gap: var(--space-9);
+  }
+  :root .viewEditor .actions .draftLine button {
+    font-size: var(--xs);
+  }
+  :root .viewEditor .actions .outline {
+    padding-inline: calc(3.75 * var(--s1));
+  }
+  :root .viewEditor .actions .primary {
+    min-width: calc(24.5 * var(--s1));
+  }
+}
+:root .viewEditor .coverRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.coverCaption {
+  display: grid;
+  gap: var(--s1);
+  color: var(--secondary);
+}
+.coverCaption span {
+  font-variant-numeric: tabular-nums;
+}
+:root .viewEditor .cover .slot {
+  gap: var(--space-5);
+}
+:root .viewEditor .cover .slot small {
+  font-size: var(--xs);
+}

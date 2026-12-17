@@ -1,7 +1,9 @@
+import { Mark } from '@/components/feedback';
+import { CloudOff, SearchX, RefreshCw } from 'lucide-react';
 import { rpc } from '@/api/client';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { useDB, useUI, ui, preferences, live, commit, toast, allow, person, nameOf } from '@/store';
+import { useDB, useUI, ui, preferences, live, commit, allow, person, nameOf } from '@/store';
 import { fixed } from '@/constants';
 import { date, match } from '@/utils';
 import { Feed } from '@/components/feed';
@@ -15,16 +17,30 @@ export default function Home() {
     [start, from] = useState(''),
     [finish, to] = useState(''),
     [author, choose] = useState(-1),
-    [loading, load] = useState(false),
     drag = useRef(''),
     touch = useRef([0, 0]);
   const users = category === '用户',
     following = category === '关注',
     all = [...fixed, ...db.zones],
     tabs = [...db.order.filter((x) => all.includes(x)), ...all.filter((x) => !db.order.includes(x))];
+  const signature = JSON.stringify([category, query, sort, start, finish, author]);
+  const [fetched, received] = useState(''),
+    [fetching, busy] = useState(false),
+    [failed, fail] = useState(false);
+  const lastRefresh = useRef(refresh),
+    lastSig = useRef('');
+  const changing = live && !users && signature !== fetched;
   const [ids, setIds] = useState<number[]>([]);
   useEffect(() => {
-    if (!live || users) return;
+    if (!live || users) {
+      fail(false);
+      busy(false);
+      return;
+    }
+    if (lastSig.current !== signature || refresh !== lastRefresh.current) busy(true);
+    lastRefresh.current = refresh;
+    lastSig.current = signature;
+    fail(false);
     const controller = new AbortController();
     const timer = setTimeout(
       async () => {
@@ -49,9 +65,16 @@ export default function Home() {
             page.ids.forEach((id) => result.add(id));
             cursor = page.cursor;
           } while (cursor);
-          if (!controller.signal.aborted) setIds([...result]);
-        } catch (e) {
-          if (!controller.signal.aborted) toast((e as Error).message);
+          if (!controller.signal.aborted) {
+            setIds([...result]);
+            received(signature);
+            busy(false);
+          }
+        } catch {
+          if (!controller.signal.aborted) {
+            fail(true);
+            busy(false);
+          }
         }
       },
       query ? 150 : 0,
@@ -89,13 +112,7 @@ export default function Home() {
   useEffect(() => {
     if (!all.includes(category)) ui({ category: '综合' });
   }, [category, db.zones]);
-  useEffect(() => {
-    if (refresh) {
-      load(true);
-      const timer = setTimeout(() => load(false), 220);
-      return () => clearTimeout(timer);
-    }
-  }, [refresh]);
+
   useEffect(() => {
     const out = (e: MouseEvent) => {
       if (!(e.target as Element).closest('.filter')) toggle(false);
@@ -125,12 +142,13 @@ export default function Home() {
     window.scrollTo(0, 0);
   }
   return (
-    <div className="viewHome">
+    <div className="viewHome" data-refreshing={!changing && fetching}>
       <div className="categories between">
         <div className="strip grow" onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}>
           {tabs.map((tab) => (
             <button
               key={tab}
+              aria-pressed={category === tab}
               className={'tab ' + (category === tab ? 'current' : '')}
               draggable
               onDragStart={() => (drag.current = tab)}
@@ -146,7 +164,14 @@ export default function Home() {
               }}
               onClick={(e) => {
                 select(tab);
-                e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+                {
+                  const t = e.currentTarget,
+                    s = t.parentElement!,
+                    r = t.getBoundingClientRect(),
+                    p = s.getBoundingClientRect();
+                  if (r.right > p.right) s.scrollLeft += r.right - p.right;
+                  if (r.left < p.left) s.scrollLeft -= p.left - r.left;
+                }
               }}
             >
               {tab}
@@ -159,10 +184,12 @@ export default function Home() {
         <div className="filter rel">
           <button
             className={'tab ' + (filter || sort !== '推荐' || start || finish ? 'accent' : '')}
+            aria-label="筛选"
             disabled={following}
             onClick={() => toggle(!filter)}
           >
-            筛选
+            {sort !== '推荐' ? sort : '筛选'}
+            {start || finish ? ' · 日期' : ''}
             <ChevronDown size={18} />
           </button>
           {filter && (
@@ -214,6 +241,43 @@ export default function Home() {
           )}
         </div>
       </div>
+      {!failed && (
+        <div className="resultHint" role="status" aria-live="polite">
+          <span>
+            {users ? (
+              people.length + ' 位用户'
+            ) : fetching || changing ? (
+              <>
+                <Mark phase="busy" />
+                {changing ? '正在查找作品' : '正在刷新'}
+              </>
+            ) : (
+              posts.length + ' 篇作品'
+            )}
+          </span>
+          {(query || start || finish || sort !== '推荐') && (
+            <b className="clip">
+              {[
+                query ? '“' + query + '”' : '',
+                sort === '推荐' ? '' : sort,
+                start || finish ? (start || '不限') + ' 至 ' + (finish || '不限') : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </b>
+          )}
+          {query || start || finish || sort !== '推荐' ? (
+            <button
+              onClick={() => {
+                reset();
+                ui({ query: '' });
+              }}
+            >
+              清除条件 ×
+            </button>
+          ) : null}
+        </div>
+      )}
       {following && (
         <div className="strip authors">
           {[-1, ...db.following].map((id) => (
@@ -230,7 +294,45 @@ export default function Home() {
           ))}
         </div>
       )}
-      {users ? (
+      {failed && !users && (
+        <div className={'connectionPanel ' + (!changing ? 'cached' : '')} role="alert">
+          <span className="stateIcon">
+            <CloudOff size={24} />
+          </span>
+          <div>
+            <b>{changing ? '作品暂时加载失败' : '刷新失败'}</b>
+            <small>{changing ? '请检查网络连接后再试' : '仍在显示上次加载的作品'}</small>
+          </div>
+          <button onClick={() => ui({ refresh: refresh + 1 })}>
+            <RefreshCw size={15} />
+            重新加载
+          </button>
+        </div>
+      )}
+      {!failed && !changing && !(users ? people : posts).length ? (
+        <div className="nothingFound empty">
+          <span className="stateIcon">
+            <SearchX size={28} />
+          </span>
+          <b>{users ? '没有找到相关用户' : '没有找到相关内容'}</b>
+          <small>
+            {query
+              ? '换个关键词，或试试其他分区'
+              : following
+                ? '关注喜欢的作者后，在这里看新作品'
+                : '试试其他分区或调整筛选条件'}
+          </small>
+          <button
+            className="outline"
+            onClick={() => {
+              reset();
+              ui({ query: '', category: '综合' });
+            }}
+          >
+            查看全部作品
+          </button>
+        </div>
+      ) : users ? (
         people.length ? (
           people.map((p) => (
             <div className="userRow row" key={p.id}>
@@ -240,12 +342,8 @@ export default function Home() {
         ) : (
           <p className="empty">没有找到相关用户</p>
         )
-      ) : loading ? (
-        <div className="skeleton">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} />
-          ))}
-        </div>
+      ) : changing ? (
+        !failed && <Feed posts={[]} loading />
       ) : (
         <div
           onTouchStart={(e) => (touch.current = [e.touches[0].clientX, e.touches[0].clientY])}
@@ -257,7 +355,9 @@ export default function Home() {
             else if (dy > 110 && !scrollY) ui({ refresh: refresh + 1 });
           }}
         >
-          <Feed posts={posts} />
+          <div className="feedArrival" key={signature}>
+            <Feed posts={posts} />
+          </div>
         </div>
       )}
     </div>

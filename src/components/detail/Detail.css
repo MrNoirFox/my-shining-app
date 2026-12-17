@@ -217,3 +217,563 @@
     color: var(--ink);
   }
 }
+
+:root .viewDetail .link:hover {
+  color: var(--focus-ink);
+}
+:root .viewDetail .actions .link {
+  font-size: var(--base);
+}
+:root .viewDetail .actions .link:not(.accent) {
+  color: var(--ink);
+}
+:root .viewDetail .actions .pulseTarget {
+  min-height: calc(8.5 * var(--s1));
+}
+:root .viewDetail .side .newReply {
+  border-radius: var(--space-10);
+  animation:
+    settle var(--panel-time),
+    lightUp var(--flash-time);
+}
+:root .viewDetail .actions .pulseTarget.isError {
+  color: var(--focus-ink);
+}
+@media (max-width: 760px) {
+  :root .viewDetail .actions .link {
+    font-size: var(--sm);
+  }
+}
+:root .viewDetail .overlay > section {
+  animation: unveil var(--slide-time) var(--ease);
+}
+:root .viewDetail .follow.isWaiting {
+  font-size: var(--sm);
+  gap: var(--space-5);
+}
+:root .viewDetail .follow.isError {
+  background: var(--tint);
+  color: var(--focus-ink);
+}
+:root .viewDetail .stage {
+  overflow: hidden;
+  background: var(--soft);
+}
+:root .viewDetail .head {
+  padding: calc(4.75 * var(--s1)) var(--s6) var(--s4);
+  border-bottom: var(--soft-border);
+}
+:root .viewDetail .head .large {
+  width: var(--space-42);
+  height: var(--space-42);
+}
+:root .viewDetail .side .content {
+  padding: var(--space-22) calc(6.25 * var(--s1));
+  gap: var(--s3);
+}
+:root .viewDetail .content h1 {
+  font-size: var(--detail-title);
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  font-weight: 650;
+}
+:root .viewDetail .content .copy {
+  line-height: 1.78;
+  letter-spacing: 0.012em;
+}
+:root .viewDetail .content > .meta {
+  margin-top: var(--space-3);
+}
+:root .viewDetail .content > .meta .grow {
+  color: var(--focus-ink);
+}
+:root .viewDetail .content > .line {
+  border-top: var(--soft-border);
+  border-bottom: 0;
+  margin-top: var(--s1);
+  padding: var(--space-18) 0 0;
+}
+:root .viewDetail .content > .line small {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--base);
+}
+:root .viewDetail select {
+  font-size: var(--sm);
+  border-radius: var(--space-18);
+  padding: var(--space-6) var(--space-10);
+}
+:root .viewDetail .reply {
+  gap: var(--space-11);
+  padding: var(--space-9) 0;
+  scroll-margin: var(--s20);
+}
+:root .viewDetail .reply .avatar.large {
+  width: var(--space-36);
+  height: var(--space-36);
+}
+:root .viewDetail .reply .grow > small {
+  font-size: var(--sm);
+  color: var(--muted-fg);
+  font-weight: 550;
+}
+:root .viewDetail .reply .copy {
+  margin-top: var(--space-3);
+  line-height: 1.65;
+}
+:root .viewDetail .reply .meta {
+  margin-top: var(--s1);
+  font-size: var(--xs);
+  gap: calc(3.75 * var(--s1));
+}
+:root .viewDetail .reply .meta button {
+  min-height: calc(7.5 * var(--s1));
+  gap: var(--space-5);
+}
+:root .viewDetail .reply .smallAction {
+  min-width: var(--s8);
+  min-height: var(--s8);
+  border-radius: 50%;
+}
+:root .viewDetail .replies {
+  margin-left: calc(11.75 * var(--s1));
+  border-radius: var(--space-13);
+}
+:root .viewDetail .replies:has(.reply) {
+  padding: var(--space-5) var(--s3);
+  background: var(--subtle-ui);
+}
+:root .viewDetail .replies .avatar.large {
+  width: var(--space-28);
+  height: var(--space-28);
+}
+:root .viewDetail .actions {
+  gap: var(--space-14);
+  padding: var(--space-14) var(--s5);
+  border-top: var(--soft-border);
+}
+:root .viewDetail .actions > button {
+  min-height: var(--s10);
+  gap: var(--space-5);
+}
+:root .viewDetail .actions .pill {
+  height: var(--space-44);
+  border-radius: var(--s6);
+  gap: var(--space-9);
+  font-size: var(--body-small);
+  font-weight: 400;
+}
+:root .viewDetail .actions .pill:hover {
+  background: var(--hover);
+}
+:root .viewDetail .actions .pill .avatar {
+  width: var(--s6);
+  height: var(--s6);
+}
+:root .viewDetail .actions .pill .clip {
+  color: var(--secondary);
+}
+:root .viewDetail .head .follow {
+  min-height: var(--mini-action);
+  padding: 0 var(--space-18);
+  font-weight: 550;
+  font-size: var(--body-small);
+}
+:root .viewDetail .dismiss {
+  background: var(--dark-glass);
+  backdrop-filter: blur(var(--s3));
+  top: var(--space-18);
+  left: var(--space-18);
+}
+:root .viewDetail .overlay .plain .dismiss {
+  color: var(--ink);
+  background: var(--soft);
+}
+:root .viewDetail .actions > button:not(.pill) {
+  position: relative;
+}
+:root .viewDetail .actions > button:not(.pill):before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) calc(-1 * var(--space-5));
+}
+:root .viewDetail .menu-item {
+  border-radius: var(--space-10);
+}
+.sentFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--xs);
+  color: var(--focus-ink);
+  margin-left: var(--space-9);
+}
+@media (max-width: 760px) {
+  :root .viewDetail .head {
+    height: var(--s16);
+    padding: var(--space-10) var(--space-14) var(--space-10) var(--thumb-small);
+    gap: var(--space-9);
+  }
+  :root .viewDetail .head .large {
+    width: var(--mini-action);
+    height: var(--mini-action);
+  }
+  :root .viewDetail .head .follow {
+    padding: 0 var(--space-13);
+    min-height: calc(8.75 * var(--s1));
+    font-size: var(--sm);
+  }
+  :root .viewDetail .dismiss {
+    top: var(--s3);
+    left: var(--space-6);
+    background: transparent;
+    color: var(--ink);
+  }
+  :root .viewDetail .overlay > section {
+    padding: var(--s16) 0 calc(var(--detail-inset) + env(safe-area-inset-bottom));
+    scroll-padding: var(--detail-inset) 0 calc(19.5 * var(--s1));
+  }
+  :root .viewDetail .stage {
+    aspect-ratio: var(--intrinsic, 1) !important;
+    max-height: 62dvh;
+    min-height: var(--image-min);
+    transition: aspect-ratio var(--feedback-time) ease;
+  }
+  :root .viewDetail .side .content {
+    padding: calc(4.25 * var(--s1)) var(--s4);
+    gap: var(--space-10);
+  }
+  :root .viewDetail .content h1 {
+    font-size: var(--lg);
+  }
+  :root .viewDetail .content .copy {
+    font-size: var(--base);
+    line-height: 1.72;
+  }
+  :root .viewDetail .content > .line {
+    padding-top: var(--space-14);
+  }
+  :root .viewDetail .content > .meta {
+    margin-top: 0;
+  }
+  :root .viewDetail .actions {
+    gap: var(--space-10);
+    padding: var(--space-10) var(--s3) calc(var(--space-10) + env(safe-area-inset-bottom));
+  }
+  :root .viewDetail .actions .pill {
+    height: var(--s10);
+    min-width: 0;
+    padding: 0 var(--s3);
+    gap: var(--space-6);
+    font-size: var(--sm);
+  }
+  :root .viewDetail .actions .pill .avatar {
+    width: var(--s5);
+    height: var(--s5);
+  }
+  :root .viewDetail .actions > button {
+    gap: var(--s1);
+    font-size: var(--sm);
+  }
+  :root .viewDetail .actions .link {
+    font-size: var(--sm);
+  }
+  :root .viewDetail .replies {
+    margin-left: var(--s8);
+  }
+}
+@media (max-width: 360px) {
+  .viewDetail .actions .pill .avatar {
+    display: none;
+  }
+  .viewDetail .actions .pill .clip {
+    max-width: var(--detail-inset);
+  }
+}
+
+:root .viewDetail .modal:has(.commentComposer) {
+  width: min(var(--comment-width), calc(100vw - var(--s8)));
+  border-radius: calc(5.75 * var(--s1));
+  padding: var(--space-22) var(--s6) calc(4.75 * var(--s1));
+  max-height: 90dvh;
+  box-shadow: var(--dialog-shadow);
+  overflow: auto;
+}
+:root .viewDetail .modal:has(.commentComposer)::backdrop {
+  background: var(--panel-shade);
+  backdrop-filter: blur(var(--space-3));
+}
+:root .viewDetail .modal:has(.commentComposer) > .stack {
+  gap: calc(3.75 * var(--s1));
+}
+:root .viewDetail .modal:has(.commentComposer) h2 {
+  font-size: var(--heading-sm);
+  font-weight: 650;
+}
+:root .viewDetail .modal:has(.commentComposer) .modalX {
+  width: calc(8.5 * var(--s1));
+  height: calc(8.5 * var(--s1));
+  background: var(--soft);
+  color: var(--secondary);
+}
+:root .viewDetail .modal:has(.commentComposer[data-pending='true']) .modalX {
+  visibility: hidden;
+}
+.commentComposer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-13);
+}
+.replyContext,
+.commentFoot,
+.pickPhoto,
+.attached {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.replyContext {
+  font-size: var(--sm);
+  color: var(--secondary);
+  min-width: 0;
+}
+.replyContext img {
+  width: var(--s6);
+  height: var(--s6);
+}
+.replyContext b {
+  color: var(--ink);
+  max-width: 35%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.replyContext .clip {
+  min-width: 0;
+  flex: 1;
+  padding-left: var(--space-10);
+  border-left: var(--edge);
+  line-height: 1.25;
+}
+.commentBody {
+  position: relative;
+  background: var(--subtle-ui);
+  border-radius: var(--s4);
+  border: var(--hairline) solid transparent;
+  transition:
+    border-color var(--feedback-time),
+    background var(--feedback-time);
+}
+.commentBody:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: var(--surface);
+  box-shadow: 0 0 0 var(--space-3) var(--tint);
+}
+:root .commentComposer .mentions textarea {
+  display: block;
+  background: none;
+  max-height: 34dvh;
+  field-sizing: content;
+  resize: none;
+  font-size: var(--base);
+  line-height: 1.65;
+  box-shadow: none;
+}
+.commentComposer .mentions .meter {
+  right: var(--space-14);
+  bottom: var(--space-7);
+  font-size: var(--xs);
+}
+.commentComposer .mentions {
+  padding-bottom: var(--tool-height);
+}
+.commentComposer .mentions .pill,
+.commentComposer .pickPhoto {
+  position: absolute;
+  height: calc(8.75 * var(--s1));
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--sm);
+  line-height: 1.2;
+  padding: 0 var(--s2);
+  border-radius: var(--space-9);
+  bottom: var(--space-6);
+  left: var(--space-7);
+  background: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+.commentComposer .mentions .pill:hover,
+.commentComposer .pickPhoto:hover {
+  background: var(--soft);
+  color: var(--focus-ink);
+}
+.commentComposer .pickPhoto {
+  left: calc(20.75 * var(--s1));
+}
+.commentComposer .pickPhoto[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: progress;
+}
+.commentComposer .mentions .popup {
+  bottom: calc(10.75 * var(--s1));
+  width: calc(100% - var(--s4));
+  left: var(--s2);
+  min-width: 0;
+  max-height: var(--suggestions);
+  border-radius: var(--s3);
+  background: var(--surface);
+  box-shadow: var(--float);
+  padding: var(--s1);
+  border: var(--edge);
+}
+.commentComposer .mentions .popup .menu-item {
+  padding: var(--s2) var(--space-11);
+  font-size: var(--body-small);
+}
+.commentComposer .mentions .popup .accent {
+  background: var(--tint);
+}
+.commentFoot {
+  justify-content: space-between;
+  min-height: var(--space-42);
+}
+.commentFoot small {
+  color: var(--secondary);
+  font-size: var(--xs);
+}
+.commentFoot .primary {
+  font-size: var(--body-small);
+  padding: 0 calc(5.25 * var(--s1));
+  min-height: var(--space-42);
+  gap: var(--space-7);
+}
+.commentBody:has(.attached) {
+  padding-bottom: var(--tool-height);
+}
+.commentBody:has(.attached) .mentions {
+  padding-bottom: 0;
+}
+.attached {
+  padding: var(--space-6) var(--s3);
+  height: calc(15.75 * var(--s1));
+  overflow-x: auto;
+}
+.attached button {
+  width: calc(12.75 * var(--s1));
+  height: calc(12.75 * var(--s1));
+  position: relative;
+  border-radius: var(--space-9);
+  overflow: hidden;
+}
+.attached svg {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  padding: var(--hairline);
+  color: var(--on-accent);
+  background: var(--overlay-ink);
+  border-radius: 50%;
+}
+@media (max-width: 760px) {
+  :root .viewDetail .modal:has(.commentComposer) {
+    height: fit-content;
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    padding: calc(5.25 * var(--s1)) calc(4.25 * var(--s1)) calc(var(--space-14) + env(safe-area-inset-bottom));
+    border-radius: calc(5.75 * var(--s1)) calc(5.75 * var(--s1)) 0 0;
+    max-height: 92dvh;
+    animation: glide var(--panel-time) var(--ease);
+  }
+  :root .viewDetail .modal:has(.commentComposer) > .stack {
+    gap: var(--space-13);
+  }
+  :root .commentComposer .mentions textarea {
+    min-height: calc(27 * var(--s1));
+    max-height: 30dvh;
+    font-size: var(--md);
+  }
+  .commentComposer {
+    gap: var(--s3);
+  }
+}
+:root .viewDetail .modal:has(.commentComposer) .modalX {
+  min-width: calc(8.5 * var(--s1));
+  min-height: calc(8.5 * var(--s1));
+  padding: 0;
+}
+:root .commentComposer .pickPhoto:focus-visible {
+  outline: var(--space-2) solid var(--focus-ink);
+}
+:root .viewDetail .reply .grow > small {
+  display: inline-block;
+}
+:root .viewDetail .reply .meta button {
+  position: relative;
+}
+:root .viewDetail .reply .meta button:after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+}
+:root .viewDetail .reply .meta .pulseTarget.isWaiting:after {
+  display: none;
+}
+:root .viewDetail .actions .pill:active {
+  background: var(--hover);
+}
+
+.commentBody:has(.attached) .mentions {
+  position: static;
+}
+.commentBody:has(.attached) .mentions .pill {
+  bottom: var(--space-6);
+}
+.commentBody:has(.attached) .mentions .popup {
+  bottom: calc(11.25 * var(--s1));
+}
+:root .commentComposer .mentions {
+  position: static;
+}
+:root .commentComposer .mentions > .rel {
+  position: static;
+}
+:root .commentComposer .mentions textarea {
+  padding: var(--space-13) var(--space-14);
+  min-height: var(--comment-min);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+:root .commentComposer .mentions .meter {
+  bottom: var(--space-13);
+  right: var(--s3);
+  line-height: var(--s5);
+  pointer-events: none;
+}
+:root .commentComposer .mentions .popup {
+  bottom: calc(11.25 * var(--s1));
+}
+:root .commentComposer .commentBody {
+  padding-top: var(--space-3);
+  overflow: visible;
+}
+:root .commentComposer .mentions .pill,
+:root .commentComposer .pickPhoto {
+  height: var(--mini-action);
+  bottom: var(--s1);
+}
+:root .commentComposer .mentions .pill {
+  left: var(--space-6);
+}
+@media (max-width: 355px) {
+  :root .commentComposer .pickPhoto {
+    left: calc(17 * var(--s1));
+    gap: var(--s1);
+  }
+  :root .commentComposer .mentions .meter {
+    font-size: var(--compact);
+    right: var(--s2);
+  }
+}

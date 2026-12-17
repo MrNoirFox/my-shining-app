@@ -1,14 +1,4 @@
 @scope (.viewGallery) {
-  .all {
-    position: absolute;
-    top: var(--s4);
-    left: var(--s16);
-    height: var(--s10);
-    background: var(--shade-control);
-    color: var(--on-accent);
-    border-radius: var(--round);
-    padding-inline: var(--s3);
-  }
   .gallery {
     width: 100%;
     height: 100%;
@@ -22,13 +12,6 @@
     width: 100%;
     height: 100%;
     cursor: zoom-in;
-  }
-  .gallery.fullview {
-    position: fixed;
-    inset: 0;
-    background: var(--cinema);
-    z-index: var(--overlay);
-    height: 100dvh;
   }
   .gallery .icon,
   .counter {
@@ -45,11 +28,9 @@
   .download {
     left: var(--s4);
   }
-  .next,
-  .close {
+  .next {
     right: var(--s4);
   }
-  .close,
   .download {
     top: var(--s4);
   }
@@ -60,5 +41,52 @@
     padding: var(--s1) var(--s3);
     border-radius: var(--round);
     font-size: var(--sm);
+  }
+}
+
+:root .viewGallery .counter {
+  animation: settle var(--feedback-time) ease-out;
+  font-variant-numeric: tabular-nums;
+}
+:root .viewGallery .gallery .icon:is(.next, .prev):active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .gallery .icon:is(.prev, .next):active {
+    transform: translateY(-50%) !important;
+  }
+}
+:root .viewGallery .gallery .photo img {
+  animation: advance var(--panel-time) var(--ease);
+}
+:root .viewGallery .gallery .icon,
+:root .viewGallery .gallery .counter {
+  background: var(--dark-glass);
+  backdrop-filter: blur(var(--s3));
+}
+:root .viewGallery .gallery .counter {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: var(--s1) var(--space-11);
+}
+:root .viewGallery .gallery .photo:active {
+  transform: none;
+}
+:root .viewGallery .gallery .icon {
+  width: var(--space-42);
+  height: var(--space-42);
+}
+:root .viewGallery .gallery .photo {
+  touch-action: pan-y;
+}
+@media (max-width: 760px) {
+  :root .viewGallery .gallery .icon {
+    width: var(--space-36);
+    height: var(--space-36);
+  }
+  :root .viewGallery .gallery .counter {
+    font-size: var(--xs);
+    bottom: var(--space-11);
   }
 }

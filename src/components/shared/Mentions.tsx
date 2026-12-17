@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useDB, nameOf } from '@/store';
 import { match } from '@/utils';
 export default function Mentions({
@@ -16,6 +16,9 @@ export default function Mentions({
     ref = useRef<HTMLTextAreaElement>(null),
     [index, select] = useState(0),
     [cursor, move] = useState(-1);
+  useEffect(() => {
+    if (max === 300) ref.current?.focus({ preventScroll: true });
+  }, []);
   const term = cursor < 0 ? undefined : value.slice(0, cursor).match(/@([^@\s]*)$/)?.[1];
   const people =
     term === undefined
@@ -53,11 +56,15 @@ export default function Mentions({
           }}
           onClick={(e) => move(e.currentTarget.selectionStart)}
           onKeyDown={(e) => {
-            if (!people.length) return;
+            if (!people.length || e.nativeEvent.isComposing) return;
+            if (e.key === 'Escape' || e.key === 'Enter') {
+              e.stopPropagation();
+              e.preventDefault();
+            }
             if (e.key === 'Escape') move(-1);
             if (e.key === 'Enter') {
               e.preventDefault();
-              choose(people[index].id);
+              choose((people[index] ?? people[0]).id);
             }
             if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
               e.preventDefault();

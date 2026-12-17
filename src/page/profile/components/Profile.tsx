@@ -1,3 +1,4 @@
+import { Camera, LoaderCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import {
   Share2,
@@ -30,7 +31,7 @@ import {
 } from '@/store';
 import { Feed } from '@/components/feed';
 import { Modal, User, Follow, Tags } from '@/components/shared';
-import { Asset, upload } from '@/components/media';
+import { Asset, upload, openPicker } from '@/components/media';
 import { match, validUrl, count, trusted } from '@/utils';
 import type { Media } from '@/types';
 import './Profile.css';
@@ -94,10 +95,16 @@ export default function Profile({ id }: { id: number }) {
     setLinks(user.links || []);
     attach([]);
   }
+  const [addingProof, waitForProof] = useState(false);
+  const [saving, waitForSave] = useState(false),
+    [photoBusy, waitForPhoto] = useState(false);
   function close() {
+    if (saving || addingProof) return;
     setModal('');
   }
   async function save() {
+    if (saving || addingProof) return;
+    fail('');
     const value = text.trim();
     if (modal === '修改昵称' && !value) return fail('昵称不能为空');
     if (modal === '编辑个人链接' && links.some((l) => !l.label.trim() || !validUrl(l.url)))
@@ -106,7 +113,10 @@ export default function Profile({ id }: { id: number }) {
       if (!value || !reason.trim()) return fail('请填写认证标签和申请说明');
       const submit = async () => {
         if (live) {
-          if (!(await commit('Apply', { description: value, reason, evidence }))) return;
+          waitForSave(true);
+          const ok = await commit('Apply', { description: value, reason, evidence });
+          waitForSave(false);
+          if (!ok) return fail('申请未提交，请重试');
         } else
           update((d) => {
             d.applications = d.applications.filter((a) => a.user !== id || a.status !== '待处理');
@@ -128,6 +138,7 @@ export default function Profile({ id }: { id: number }) {
       return;
     }
     if (live) {
+      waitForSave(true);
       const ok =
         modal === '修改备注'
           ? await commit('Remark', { id, text: value })
@@ -137,7 +148,8 @@ export default function Profile({ id }: { id: number }) {
               dept: modal === '编辑部门徽章' ? depts.join('、') : user.dept,
               links: modal === '编辑个人链接' ? links : user.links,
             });
-      if (!ok) return;
+      waitForSave(false);
+      if (!ok) return fail('修改未保存，请重试');
     } else
       update((d) => {
         const p = d.people[id];
@@ -171,7 +183,7 @@ export default function Profile({ id }: { id: number }) {
           返回
         </button>
       )}
-      <section className="profile">
+      <section className="profile" data-me={me}>
         <button aria-label={me ? '编辑资料' : user.name} onClick={() => (me ? show('修改昵称') : undefined)}>
           <img className="portrait" src={user.avatar} alt={user.name} />
         </button>
@@ -203,13 +215,24 @@ export default function Profile({ id }: { id: number }) {
             </button>
           </div>
           {live && me && (
-            <label className="meta">
-              更换头像
+            <label
+              className="meta avatarAction"
+              tabIndex={0}
+              role="button"
+              onKeyDown={openPicker}
+              title="更换头像"
+            >
+              {photoBusy ? <LoaderCircle className="markStatus busy" size={15} /> : <Camera size={15} />}
+              <span>{photoBusy ? '更新中' : '更换头像'}</span>
               <input
                 type="file"
                 hidden
                 accept="image/*"
+                disabled={photoBusy}
+                aria-label="更换头像"
                 onChange={async (e) => {
+                  const el = e.currentTarget;
+                  waitForPhoto(true);
                   try {
                     const [image] = await upload(e.target.files, 1);
                     if (image)
@@ -222,6 +245,9 @@ export default function Profile({ id }: { id: number }) {
                       });
                   } catch (error) {
                     toast(String(error));
+                  } finally {
+                    waitForPhoto(false);
+                    el.value = '';
                   }
                 }}
               />
@@ -310,11 +336,20 @@ export default function Profile({ id }: { id: number }) {
             }}
           >
             {me && n !== '帖子' && db.privacy['我的' + n] !== '公开' && <LockKeyhole size={18} />}
-            {n}
+            <span>{n}</span>
+            {me && (
+              <small className="tabTotal">
+                {n === '帖子'
+                  ? mine.length
+                  : db.posts.filter((p) => (n === '收藏' ? db.favorites : db.liked).includes(p.id)).length}
+              </small>
+            )}
           </button>
         ))}
       </div>
-      <Feed posts={posts} />
+      <div className="feedArrival" key={tab}>
+        <Feed posts={posts} />
+      </div>
       {modal && (
         <Modal title={modal} close={close} wide={['关注', '粉丝', '共同关注'].includes(modal)}>
           {['关注', '粉丝', '共同关注'].includes(modal) ? (
@@ -413,16 +448,23 @@ export default function Profile({ id }: { id: number }) {
                   {modal === '申请身份认证' && (
                     <>
                       <label>
-                        辅助图片 {evidence.length}/3
+                        {addingProof ? '正在上传…' : '辅助图片'} {evidence.length}/3
                         <input
                           type="file"
                           multiple
+                          disabled={addingProof || saving || evidence.length >= 3}
                           accept="image/*"
                           onChange={async (e) => {
+                            const el = e.currentTarget;
+                            waitForProof(true);
+                            fail('');
                             try {
                               attach([...evidence, ...(await upload(e.target.files, 3 - evidence.length))]);
                             } catch (e) {
-                              fail(String(e));
+                              fail((e as Error).message);
+                            } finally {
+                              el.value = '';
+                              waitForProof(false);
                             }
                           }}
                         />
@@ -432,6 +474,8 @@ export default function Profile({ id }: { id: number }) {
                           <button
                             key={m.src}
                             className="large"
+                            disabled={addingProof || saving}
+                            aria-label="移除辅助图片"
                             onClick={() => attach(evidence.filter((x) => x !== m))}
                           >
                             <Asset media={m} />
@@ -442,11 +486,17 @@ export default function Profile({ id }: { id: number }) {
                   )}
                 </>
               )}
-              {error && <small className="accent">{error}</small>}
+              {error && (
+                <small className="inlineIssue" role="alert">
+                  {error}
+                </small>
+              )}
               <div className="decide row">
-                <button onClick={close}>取消</button>
-                <button className="accent" onClick={save}>
-                  {modal === '申请身份认证' ? '提交申请' : '保存'}
+                <button disabled={saving || addingProof} onClick={close}>
+                  取消
+                </button>
+                <button className="accent" disabled={saving || addingProof} onClick={save}>
+                  {saving ? '保存中…' : modal === '申请身份认证' ? '提交申请' : '保存'}
                 </button>
               </div>
             </>

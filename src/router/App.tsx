@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useDB, useUI, ui, admin, go } from '@/store';
+import { Receipt } from '@/components/feedback';
 import { Shell } from '@/components/shell';
 import { Dialogs } from '@/components/dialogs';
 import { Detail } from '@/components/detail';
@@ -63,6 +64,7 @@ export default function App() {
         <Detail key={post.id} post={post} target={Number(new URLSearchParams(search).get('comment'))} />
       )}
       <Dialogs />
+      {db.logged && <Receipt />}
     </>
   );
 }

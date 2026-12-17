@@ -1,0 +1,46 @@
+@import './tokens.css';
+
+.connection {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--secondary);
+  font: var(--base)/var(--normal) var(--font);
+  gap: var(--s3);
+  padding: var(--s6);
+  text-align: center;
+}
+.connection svg {
+  color: var(--focus-ink);
+}
+.connection strong {
+  color: var(--ink);
+  font-size: var(--lg);
+}
+.connection button {
+  font: inherit;
+  border: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  border-radius: var(--round);
+  padding: var(--space-10) var(--s6);
+  margin-top: var(--s2);
+}
+.connection button:active {
+  transform: scale(var(--press));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .connection[role='status'] svg {
+    animation: connecting var(--spin-time) linear infinite;
+  }
+}
+@keyframes connecting {
+  to {
+    rotate: 360deg;
+  }
+}

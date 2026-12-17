@@ -1,0 +1,217 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 100;
+  background: var(--cinema);
+  color: var(--on-accent);
+  user-select: none;
+  overflow: hidden;
+  overscroll-behavior: none;
+  animation: unveil var(--fast) var(--ease);
+}
+body:has(.viewer) {
+  overflow: hidden;
+}
+.viewerStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+  display: grid;
+  place-items: center;
+}
+.viewerStage[data-zoom='true'] {
+  cursor: grab;
+}
+.viewer.dragging .viewerStage[data-zoom='true'] {
+  cursor: grabbing;
+}
+.viewerSlide,
+.viewerImage {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.viewerSlide {
+  animation: revealImage var(--feedback-time) ease-out;
+}
+.viewerImage {
+  transition: transform var(--panel-time) var(--ease);
+  transform-origin: center;
+}
+.viewerImage img {
+  pointer-events: none;
+  object-fit: contain;
+}
+.viewerImage:has(video) {
+  padding: calc(15 * var(--s1)) 0 calc(23.75 * var(--s1));
+}
+.viewer.dragging .viewerImage {
+  transition: none;
+}
+.viewerBar,
+.viewerFoot,
+.viewerNext,
+.viewerPrev {
+  position: absolute;
+  z-index: 2;
+  transition: opacity var(--feedback-time) ease;
+}
+.viewerBar {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: calc(var(--space-14) + env(safe-area-inset-top)) var(--s5) var(--space-42);
+  background: linear-gradient(var(--edge-shade), transparent);
+  pointer-events: none;
+}
+.viewer button {
+  background: var(--glass-control);
+  color: var(--on-accent);
+  backdrop-filter: blur(var(--s4));
+  width: var(--space-42);
+  height: var(--space-42);
+  border-radius: 50%;
+  border: var(--hairline) solid var(--glass-line);
+  pointer-events: auto;
+}
+.viewer button:hover {
+  background: var(--glass-hover);
+}
+.viewer .viewerCount {
+  font-size: var(--body-small);
+  color: var(--on-accent);
+  font-weight: 550;
+  margin-left: var(--space-5);
+  text-shadow: var(--image-text);
+}
+.viewer .viewerCount i {
+  opacity: 0.6;
+  font-style: normal;
+  margin: 0 var(--s1);
+}
+.viewer .viewerPrev,
+.viewer .viewerNext {
+  top: calc(50% - var(--space-22));
+  width: var(--space-44);
+  height: var(--space-44);
+}
+.viewer .viewerPrev {
+  left: var(--s5);
+}
+.viewer .viewerNext {
+  right: var(--s5);
+}
+.viewerFoot {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--s12) calc(3.75 * var(--s1)) calc(var(--space-18) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-14);
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--edge-shade));
+}
+.zoomControls,
+.viewerThumbs {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  pointer-events: auto;
+}
+.zoomControls {
+  background: var(--glass-control);
+  backdrop-filter: blur(var(--s3));
+  border: var(--hairline) solid var(--glass-line);
+  border-radius: calc(6.5 * var(--s1));
+  padding: 0 var(--space-3);
+}
+.viewer .zoomControls button {
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  height: var(--mini-action);
+  width: var(--space-42);
+  font-size: var(--sm);
+}
+.viewer .zoomControls button:nth-child(2) {
+  width: calc(15 * var(--s1));
+}
+.viewer .zoomControls button:hover {
+  color: var(--glass-accent);
+}
+.viewerThumbs {
+  overflow: auto;
+  scrollbar-width: none;
+  padding: var(--space-3);
+  gap: var(--space-10);
+}
+.viewer .viewerThumbs button {
+  border-radius: var(--space-10);
+  width: var(--thumb-small);
+  height: var(--thumb-small);
+  overflow: hidden;
+  border: var(--space-2) solid transparent;
+  opacity: 0.62;
+  transition: opacity var(--feedback-time);
+}
+.viewer .viewerThumbs button[aria-current='true'] {
+  outline: var(--space-2) solid var(--on-accent);
+  outline-offset: var(--hairline);
+  opacity: 1;
+}
+.viewer .viewerThumbs button:hover {
+  opacity: 1;
+}
+.viewer .viewerThumbs img {
+  border-radius: var(--space-7);
+}
+.viewer.hiddenTools :is(.viewerBar, .viewerFoot, .viewerNext, .viewerPrev) {
+  opacity: 0;
+  pointer-events: none;
+}
+.viewer.hiddenTools :is(.viewerBar, .viewerFoot) * {
+  pointer-events: none;
+}
+.viewer button.mediaRetry {
+  width: auto;
+  border-radius: var(--s6);
+  padding: 0 var(--s4);
+}
+@media (max-width: 760px) {
+  .viewerBar {
+    padding: calc(var(--s3) + env(safe-area-inset-top)) var(--s3) calc(6.25 * var(--s1));
+    gap: var(--space-7);
+  }
+  .viewer .viewerPrev,
+  .viewer .viewerNext {
+    width: var(--mini-action);
+    height: var(--mini-action);
+  }
+  .viewer .viewerPrev {
+    left: var(--space-9);
+  }
+  .viewer .viewerNext {
+    right: var(--space-9);
+  }
+  .viewerFoot {
+    padding: var(--space-22) var(--space-10) calc(3.75 * var(--s1) + env(safe-area-inset-bottom));
+    gap: var(--space-10);
+  }
+  .viewer .viewerThumbs button {
+    width: calc(11.25 * var(--s1));
+    height: calc(11.25 * var(--s1));
+  }
+  .viewer:has(.viewerStage[data-zoom='true']) :is(.viewerPrev, .viewerNext) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

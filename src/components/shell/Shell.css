@@ -205,3 +205,115 @@
     border-top: var(--edge);
   }
 }
+
+:root .viewShell nav button.active {
+  background: var(--tint);
+  color: var(--focus-ink);
+}
+:root .viewShell nav button.active svg,
+:root .viewShell nav button.active img {
+  animation: clickBeat var(--lift-time) var(--ease);
+}
+:root .viewShell .search:focus-within {
+  box-shadow: var(--focus);
+  border-radius: var(--round);
+}
+:root .viewShell nav button {
+  transition:
+    color var(--fast),
+    background var(--feedback-time),
+    transform var(--fast);
+}
+:root .viewShell nav .badge {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  :root .viewShell nav button.active {
+    background: transparent;
+  }
+}
+:root .viewShell nav .badge {
+  animation: clickBeat var(--slide-time) var(--ease);
+}
+:root .viewShell nav button {
+  font-weight: 550;
+  gap: var(--space-14);
+  padding-inline: var(--space-18);
+}
+:root .viewShell nav button.active {
+  font-weight: 650;
+}
+:root .viewShell .search {
+  background: var(--subtle-ui);
+  border: var(--hairline) solid transparent;
+  transition:
+    border-color var(--fast),
+    background var(--fast),
+    box-shadow var(--fast);
+}
+:root .viewShell .search:focus-within {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: 0 0 0 var(--space-3) var(--tint);
+}
+:root .viewShell .search input {
+  font-size: var(--body-small);
+  box-shadow: none;
+}
+:root .viewShell nav .badge {
+  font-size: var(--compact);
+  padding: var(--hairline) var(--space-6);
+  line-height: var(--s4);
+}
+:root .viewShell nav .badge,
+:root .viewShell nav .dot {
+  box-shadow: 0 0 0 var(--space-2) var(--surface);
+}
+:root .viewShell .search .popup,
+:root .viewShell .more.popup {
+  border: var(--soft-border);
+  border-radius: var(--s4);
+  box-shadow: var(--popup-shadow);
+}
+:root .viewShell .menu-item {
+  border-radius: var(--space-10);
+}
+@media (max-width: 760px) {
+  :root .viewShell header .frame {
+    padding-inline: var(--space-14);
+    gap: var(--space-9);
+  }
+  :root .viewShell .search input {
+    font-size: var(--base);
+  }
+  :root .viewShell nav button {
+    gap: var(--space-3);
+    padding-inline: 0;
+    font-size: var(--xs);
+    line-height: 1.5;
+  }
+  :root .viewShell nav button.active {
+    background: transparent;
+  }
+  :root .viewShell nav .badge {
+    font-size: var(--micro);
+    min-width: var(--s4);
+    padding-inline: var(--s1);
+    line-height: var(--space-14);
+  }
+}
+
+:root .viewShell .search > svg {
+  color: var(--secondary);
+  margin-left: var(--s1);
+}
+:root .viewShell .search:focus-within > svg {
+  color: var(--focus-ink);
+}
+:root .viewShell .search input {
+  padding-inline: 0;
+  min-width: 0;
+}
+:root .viewShell .search {
+  gap: var(--space-9);
+}

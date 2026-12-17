@@ -7,6 +7,7 @@ export function beforeLeave(fn: typeof guard) {
   };
 }
 function sync() {
+  const returning = uiNow().path.startsWith('/post/') && uiNow().from === location.pathname;
   const post = location.pathname.startsWith('/post/');
   ui({
     path: location.pathname,
@@ -14,9 +15,9 @@ function sync() {
     from: history.state?.from || '',
     modal: '',
     menu: false,
-    ...(post ? {} : { query: '', section: '' }),
+    ...(post || returning ? {} : { query: '', section: '' }),
   });
-  if (!post) window.scrollTo(0, 0);
+  if (!post && !returning) window.scrollTo(0, 0);
 }
 export function go(url: string, replace = false) {
   ui({ menu: false });

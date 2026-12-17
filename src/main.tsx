@@ -1,20 +1,38 @@
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import { store, connectServer } from '@/store';
+import './styles/connection.css';
+import { CloudOff, LoaderCircle } from 'lucide-react';
+import { store, connectServer, live } from '@/store';
 import { sample } from '@/store/storage';
 const mount = createRoot(document.getElementById('root')!);
 async function start() {
-  try {
-    await connectServer();
-  } catch {
-    mount.render(
-      <main style={{ margin: '12vh auto', maxWidth: 460, fontFamily: 'system-ui' }}>
-        <h2>暂时无法连接本地服务</h2>
-        <p>请在项目目录运行 npm run dev，等服务就绪后重试。</p>
-        <button onClick={() => location.reload()}>重新连接</button>
-      </main>,
+  if (live) {
+    document.documentElement.dataset.dark = String(localStorage.getItem('shining-theme') === 'true');
+    const timer = window.setTimeout(
+      () =>
+        mount.render(
+          <main className="connection" role="status">
+            <LoaderCircle size={28} />
+            正在加载社区内容…
+          </main>,
+        ),
+      180,
     );
-    return;
+    try {
+      await connectServer();
+    } catch {
+      mount.render(
+        <main className="connection" role="alert">
+          <CloudOff size={32} />
+          <strong>暂时无法连接到社区</strong>
+          <span>请检查网络或本地服务，稍后再试。</span>
+          <button onClick={() => location.reload()}>重新连接</button>
+        </main>,
+      );
+      return;
+    } finally {
+      clearTimeout(timer);
+    }
   }
   const { default: Page } = /^\/(tests?|regression)(\/|$)/.test(location.pathname)
     ? await import('./lab')

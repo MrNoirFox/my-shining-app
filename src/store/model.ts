@@ -1,4 +1,4 @@
-import { live, rpc, apiRoot } from '@/api/client';
+import { live, rpc, apiRoot, UnconfirmedResponse } from '@/api/client';
 export { live };
 import { createSlice, configureStore, createNextState, type PayloadAction } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
@@ -121,26 +121,6 @@ export function allow() {
   }
   return true;
 }
-export function follow(id: number) {
-  if (!allow()) return;
-  if (live) {
-    void commit('Follow', { id, enabled: !dbNow().following.includes(id) });
-    return;
-  }
-  dispatch(actions.follow(id));
-}
-export function react(post: Post, like = true) {
-  if (!allow()) return;
-  if (live) {
-    void commit('React', {
-      id: post.id,
-      kind: like ? 'like' : 'favorite',
-      enabled: !(like ? dbNow().liked : dbNow().favorites).includes(post.id),
-    });
-    return;
-  }
-  dispatch(actions.reaction({ id: post.id, like }));
-}
 export function login(role: Role) {
   if (live) {
     if (role === '游客')
@@ -204,26 +184,52 @@ export async function refreshData() {
   );
   document.documentElement.dataset.dark = String(dbNow().dark);
 }
-export async function commit(method: string, payload: unknown = {}) {
+// Keep writes ordered. A missing snapshot after a successful write must never trigger a second submission.
+export function submit(method: string, payload: unknown = {}, requestId?: string) {
   const operation = chain.then(async () => {
     try {
-      await rpc(method, payload);
+      const result = await rpc<{ id?: number }>(method, payload, undefined, requestId);
+      try {
+        await refreshData();
+      } catch {
+        toast('操作已保存，刷新数据失败，请重新加载');
+        return { ok: true, id: result.id, synced: false } as const;
+      }
+      return { ok: true, id: result.id, synced: true } as const;
     } catch (e) {
-      toast((e as Error).message);
-      return false;
+      return {
+        ok: false,
+        error: (e as Error).message,
+        uncertain: e instanceof TypeError || e instanceof UnconfirmedResponse,
+      } as const;
     }
-    try {
-      await refreshData();
-    } catch {
-      toast('操作已保存，刷新数据失败，请重新加载');
-    }
-    return true;
   });
   chain = operation.then(
     () => {},
     () => {},
   );
   return operation;
+}
+export async function commit(method: string, payload: unknown = {}) {
+  const result = await submit(method, payload);
+  if (!result.ok) toast(result.error);
+  return result.ok;
+}
+
+// Only reuse a key while retrying the same, unconfirmed intent.
+export function submission() {
+  let last = '',
+    requestId = '';
+  return async (method: string, payload: unknown) => {
+    const signature = JSON.stringify([dbNow().me, method, payload]);
+    if (signature !== last) {
+      last = signature;
+      requestId = crypto.randomUUID();
+    }
+    const result = await submit(method, payload, requestId);
+    if (result.ok || !result.uncertain) last = '';
+    return result;
+  };
 }
 export async function connectServer() {
   if (!live) return;

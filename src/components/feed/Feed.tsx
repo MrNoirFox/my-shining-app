@@ -1,13 +1,13 @@
+import { Toggle } from '@/components/feedback';
 import { useLayoutEffect, useRef, useState, useEffect } from 'react';
-import { Heart, Play } from 'lucide-react';
+import { Play, Layers, Star } from 'lucide-react';
 import type { Post } from '@/types';
-import { go, useDB, nameOf, person, react } from '@/store';
-import { count } from '@/utils';
+import { go, useDB, nameOf, person } from '@/store';
+
 import { Asset } from '@/components/media';
 import './Feed.css';
 export function Card({ post }: { post: Post }) {
   const db = useDB(),
-    liked = db.liked.includes(post.id),
     open = () => go('/post/' + post.id);
   return (
     <article>
@@ -27,6 +27,18 @@ export function Card({ post }: { post: Post }) {
             <Play size={16} fill="currentColor" />
           </span>
         )}
+        {post.media.length > 1 && (
+          <span className="artCount">
+            <Layers size={13} />
+            {post.media.length}
+          </span>
+        )}
+        {db.favorites.includes(post.id) && (
+          <span className="artStar">
+            <Star size={12} fill="currentColor" />
+            已收藏
+          </span>
+        )}
       </button>
       <div className="info">
         <button className="title left" onClick={open}>
@@ -41,21 +53,13 @@ export function Card({ post }: { post: Post }) {
             <img className="avatar" src={person(post.author).avatar} alt="" />
             <span className="clip">{nameOf(post.author)}</span>
           </button>
-          <button
-            className={'link ' + (liked ? 'accent' : '')}
-            aria-label={liked ? '取消点赞' : '点赞'}
-            aria-pressed={liked}
-            onClick={() => react(post)}
-          >
-            <Heart size={19} fill={liked ? 'currentColor' : 'none'} />
-            {count(post.likes)}
-          </button>
+          <Toggle kind="like" id={post.id} n={post.likes} />
         </div>
       </div>
     </article>
   );
 }
-export default function Feed({ posts }: { posts: Post[] }) {
+export default function Feed({ posts, loading = false }: { posts: Post[]; loading?: boolean }) {
   const ref = useRef<HTMLDivElement>(null),
     end = useRef<HTMLDivElement>(null),
     [width, resize] = useState(0),
@@ -81,6 +85,31 @@ export default function Feed({ posts }: { posts: Post[] }) {
   const n = width >= 960 ? 4 : width >= 675 ? 3 : 2,
     sizes = Array(n).fill(0),
     groups: Post[][] = sizes.map(() => []);
+  if (loading)
+    return (
+      <div className="viewFeed" aria-busy="true" aria-label="加载作品中">
+        <div ref={ref} className="feed">
+          {[
+            ['3/4', '1', '4/3'],
+            ['4/3', '1', '3/4'],
+            ['1', '3/4', '1'],
+            ['3/4', '1', '1'],
+          ]
+            .slice(0, n)
+            .map((col, i) => (
+              <div key={i} className="column shelf">
+                {col.map((ratio, j) => (
+                  <div className="skCard" key={j}>
+                    <div style={{ aspectRatio: ratio }} />
+                    <span />
+                    <i />
+                  </div>
+                ))}
+              </div>
+            ))}
+        </div>
+      </div>
+    );
   for (const p of posts.slice(0, limit)) {
     const i = sizes.indexOf(Math.min(...sizes));
     groups[i].push(p);

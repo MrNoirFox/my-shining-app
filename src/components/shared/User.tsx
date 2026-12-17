@@ -1,4 +1,5 @@
-import { useDB, follow, go, nameOf, person } from '@/store';
+import { Toggle } from '@/components/feedback';
+import { useDB, go, nameOf, person } from '@/store';
 import { BadgeCheck } from 'lucide-react';
 export function Tags({ id }: { id: number }) {
   const p = person(id);
@@ -23,11 +24,11 @@ export function Follow({ id }: { id: number }) {
   const db = useDB(),
     on = db.following.includes(id),
     fan = db.fans.includes(id);
-  return id !== db.me ? (
-    <button className={(on ? 'outline muted' : 'primary') + ' follow'} onClick={() => follow(id)}>
+  return id === db.me ? null : (
+    <Toggle kind="follow" id={id}>
       {on ? (fan ? '互相关注' : '已关注') : fan ? '回关' : '关注'}
-    </button>
-  ) : null;
+    </Toggle>
+  );
 }
 export default function User({
   id,

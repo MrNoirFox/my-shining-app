@@ -106,6 +106,64 @@ export const interactions = {
     await click('最少粉丝');
     await expect(p.locator('.userRow').first()).toContainText('藤野栗');
   },
+  'detail.zoom': async ({ p, goto, click, btn, expect }) => {
+    await goto('/post/1');
+    await click('预览图片');
+    const stage = p.locator('.viewerStage');
+    await stage.locator('img').evaluate((img) => img.decode());
+    await stage.dblclick();
+    await expect(btn('还原大小')).toHaveText('250%');
+    const image = stage.locator('.viewerImage');
+    const before = await image.evaluate((el) => el.style.transform);
+    await p.mouse.down();
+    await p.mouse.move(830, 530, { steps: 5 });
+    await p.mouse.up();
+    await expect.poll(() => image.evaluate((el) => el.style.transform)).not.toBe(before);
+    await p.keyboard.press('ArrowRight');
+    await expect(btn('还原大小')).toHaveText('100%');
+    await p.keyboard.press('Escape');
+    await expect(btn('预览图片')).toBeFocused();
+    await expect(p.locator('.gallery .counter')).toHaveText('2 / 3');
+  },
+  'detail.touch': async ({ p, goto, btn, click, expect }) => {
+    await p.setViewportSize({ width: 390, height: 844 });
+    const device = await p.context().newCDPSession(p);
+    await device.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+    await goto('/post/1');
+    await click('预览图片');
+    await p.locator('.viewerStage img').evaluate((img) => img.decode());
+    const touch = (type, ...xs) =>
+      device.send('Input.dispatchTouchEvent', { type, touchPoints: xs.map((x, id) => ({ x, y: 410, id })) });
+    await touch('touchStart', 145, 245);
+    await touch('touchMove', 105, 285);
+    await touch('touchMove', 95, 295);
+    await touch('touchEnd');
+    await expect(btn('还原大小')).toHaveText('200%');
+    await click('还原大小');
+    const close = await btn('退出预览').boundingBox();
+    await touch('touchStart', 310);
+    await touch('touchMove', 240);
+    await touch('touchMove', 55);
+    await touch('touchEnd');
+    await expect(p.locator('.viewerCount')).toHaveText('2 / 3');
+    await device.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: close.x + close.width / 2, y: close.y + close.height / 2 }],
+    });
+    await touch('touchEnd');
+    await expect(p.locator('.gallery .counter')).toHaveText('2 / 3');
+  },
+  'detail.undo': async ({ p, goto, click, btn, expect }) => {
+    await goto('/post/1');
+    const like = btn('点赞帖子');
+    await expect(like).toHaveText('328');
+    await like.click();
+    await expect(like).toHaveText('329');
+    await click('撤销');
+    await expect(like).toHaveAttribute('aria-pressed', 'false');
+    await p.reload();
+    await expect(like).toHaveText('328');
+  },
   'detail.save': async ({ goto, p, click, expect, btn }) => {
     await goto('/post/1');
     const star = btn('收藏帖子');

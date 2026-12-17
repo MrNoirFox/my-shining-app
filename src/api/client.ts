@@ -5,7 +5,13 @@ export const live =
   !(window as Window & { __SHINING_MOCK__?: boolean }).__SHINING_MOCK__ &&
   import.meta.env.VITE_DATA_MODE !== 'mock';
 export const apiRoot = '/api';
-export async function rpc<T = unknown>(method: string, body: unknown = {}, signal?: AbortSignal): Promise<T> {
+export class UnconfirmedResponse extends Error {}
+export async function rpc<T = unknown>(
+  method: string,
+  body: unknown = {},
+  signal?: AbortSignal,
+  requestId: string = crypto.randomUUID(),
+): Promise<T> {
   const response = await fetch(apiRoot + '/shining.v1.Community/' + method, {
     method: 'POST',
     credentials: 'include',
@@ -14,12 +20,14 @@ export async function rpc<T = unknown>(method: string, body: unknown = {}, signa
       'Content-Type': 'application/json',
       'Connect-Protocol-Version': '1',
       'X-Shining': '1',
-      'X-Request-ID': crypto.randomUUID(),
+      'X-Request-ID': requestId,
     },
     body: JSON.stringify(body),
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || data === null) throw new Error(data?.message || '无法连接本地服务，请检查 npm run dev');
+  if (response.status >= 500 || data === null)
+    throw new UnconfirmedResponse(data?.message || '服务暂时不可用，请稍后重试');
+  if (!response.ok) throw new Error(data.message || '请求失败，请稍后重试');
   return data as T;
 }
 export async function uploadAsset(blob: Blob) {

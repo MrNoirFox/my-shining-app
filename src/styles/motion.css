@@ -1,0 +1,249 @@
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0.15;
+    translate: 0 var(--space-6);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes unveil {
+  from {
+    opacity: 0.32;
+    scale: 0.977;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes trail {
+  from {
+    opacity: 0.3;
+    translate: var(--s3) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes clickBeat {
+  0% {
+    scale: 0.72;
+  }
+  42% {
+    scale: 1.36;
+    rotate: -9deg;
+  }
+  75% {
+    scale: 0.93;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes inkRing {
+  0% {
+    opacity: 0.8;
+    scale: 0.72;
+  }
+  to {
+    opacity: 0;
+    scale: 1.94;
+  }
+}
+@keyframes roll {
+  from {
+    opacity: 0.2;
+    translate: 0 var(--space-7);
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes growLine {
+  from {
+    scale: 0.18 1;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes skim {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}
+@keyframes lightUp {
+  0%,
+  35% {
+    background: var(--tint);
+    box-shadow: 0 0 0 var(--space-6) var(--tint);
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@keyframes nudge {
+  25% {
+    translate: var(--space-3) 0;
+  }
+  65% {
+    translate: calc(-1 * var(--space-2)) 0;
+  }
+}
+:root .popup,
+:root .modal[open],
+:root .toast {
+  animation: settle var(--panel-time) var(--ease);
+}
+:root button:focus-visible {
+  outline: var(--space-2) solid var(--focus-ink);
+  outline-offset: calc(-1 * var(--space-2));
+}
+:root button:active:not(:disabled, .cover, .prev, .next) {
+  transition-duration: var(--tap-time);
+  transform: scale(0.95);
+}
+.validation {
+  animation: nudge var(--panel-time) ease-out;
+}
+:root .feedArrival {
+  animation: trail var(--slide-time) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root *,
+  :root *:before,
+  :root *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+    translate: none !important;
+  }
+  :root button:active,
+  :root article .cover:hover img {
+    transform: none !important;
+  }
+}
+:root .follow.isDone {
+  animation: unveil var(--panel-time) var(--ease);
+}
+@keyframes advance {
+  from {
+    opacity: 0.3;
+    translate: var(--slide-x, var(--s3)) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.66;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes glide {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-18);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes revealImage {
+  from {
+    opacity: 0;
+    translate: var(--image-shift, 0) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes loadLine {
+  from {
+    scale: 0 1;
+    translate: -60% 0;
+  }
+  50% {
+    scale: 0.55 1;
+  }
+  to {
+    scale: 0 1;
+    translate: 60% 0;
+  }
+}
+:root {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+:root body {
+  font-variant-numeric: tabular-nums;
+}
+:root :is(button, a, label, select) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:root button:disabled {
+  cursor: not-allowed;
+}
+:root :where(input, textarea)::placeholder {
+  color: color-mix(in srgb, var(--secondary) 90%, var(--surface));
+}
+:root input,
+:root textarea {
+  caret-color: var(--accent);
+  transition:
+    background var(--feedback-time),
+    box-shadow var(--feedback-time);
+}
+:root .postOptions .popup {
+  border: var(--soft-border);
+  border-radius: var(--s4);
+  box-shadow: var(--popup-shadow);
+}
+:root .modal .decide button {
+  padding: var(--space-14);
+}
+:root .modal .decide button:focus-visible {
+  outline-offset: calc(-1 * var(--space-5));
+}
+@media (max-width: 760px) {
+  :root {
+    --gap: var(--s3);
+    --gutter: var(--s3);
+    --card-gap: var(--space-9);
+    --side-title: var(--space-14);
+  }
+}
+@media (max-width: 360px) {
+  :root {
+    --gap: var(--space-9);
+    --gutter: var(--space-9);
+    --side-title: var(--space-13);
+  }
+}
+
+:root label[role='button']:focus-visible {
+  outline: var(--space-2) solid var(--focus-ink);
+  outline-offset: var(--space-2);
+}

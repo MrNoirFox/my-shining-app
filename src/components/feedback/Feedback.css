@@ -1,0 +1,212 @@
+:root .pulseTarget.isError,
+:root .markStatus.error {
+  color: var(--focus-ink);
+}
+.miniReceipt {
+  display: flex;
+  align-items: center;
+}
+.pulseTarget,
+.actionGlyph {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.actionGlyph {
+  display: grid;
+  place-items: center;
+}
+.pulseTarget[aria-busy='true'] {
+  cursor: progress;
+}
+
+.pulseTarget:is(.isWaiting, .isDone) .actionCount {
+  animation: roll var(--feedback-time) var(--ease);
+}
+.pulseTarget.isError {
+  animation: nudge var(--panel-time) ease-out;
+}
+.markStatus.busy {
+  animation: turn var(--spin-time) linear infinite;
+}
+.markStatus.done,
+.markStatus.past {
+  color: var(--success);
+}
+.awaitDot {
+  position: absolute;
+  right: calc(-1 * var(--space-3));
+  top: var(--hairline);
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: 50%;
+  border: calc(1.5 * var(--hairline)) solid var(--accent);
+  border-top-color: transparent;
+  animation: turn var(--spin-time) linear infinite;
+}
+.miniReceipt {
+  position: fixed;
+  z-index: 54;
+  bottom: calc(var(--receipt-offset) + env(safe-area-inset-bottom));
+  font-size: var(--sm);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface);
+  width: max-content;
+  max-width: 94%;
+  padding: var(--space-9) var(--space-14);
+  border-radius: calc(6.25 * var(--s1));
+  box-shadow: var(--float);
+  animation: settle var(--feedback-time) var(--ease);
+  gap: var(--space-9);
+}
+.miniReceipt .markStatus.error,
+.miniReceipt button:first-of-type:not(:only-of-type) {
+  color: color-mix(in srgb, var(--accent), var(--surface) 40%);
+}
+.miniReceipt button {
+  gap: var(--s1);
+  min-height: var(--s6);
+}
+:root .pulseTarget:is(.isWaiting, .isDone)[aria-pressed='true'] .actionGlyph:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: calc(1.5 * var(--hairline)) solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: inkRing var(--beat-time) ease-out;
+}
+
+:root .pulseTarget:is(.isWaiting, .isDone) .actionGlyph {
+  animation: clickBeat var(--beat-time) var(--ease);
+}
+@media (max-width: 760px) {
+  .miniReceipt {
+    bottom: calc(21 * var(--s1) + env(safe-area-inset-bottom));
+  }
+}
+:root .failDot {
+  position: absolute;
+  right: calc(-1 * var(--space-3));
+  top: calc(-1 * var(--space-3));
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  text-align: center;
+  font-size: var(--micro);
+  width: var(--space-13);
+  line-height: var(--space-13);
+}
+
+:root .batchBox {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  min-height: auto;
+  padding: 0 var(--space-14);
+  margin: 0;
+  border-radius: var(--space-14);
+  border: var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--sm);
+  animation: settle var(--feedback-time) ease-out;
+}
+.batchHead,
+.batchRow,
+.batchRow small,
+.batchToggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.batchHead {
+  min-height: var(--tool-height);
+}
+.batchToggle {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: var(--space-10) 0;
+}
+.batchToggle span {
+  color: var(--secondary);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.batchToggle[aria-expanded='true'] svg:last-child {
+  rotate: 180deg;
+}
+.batchToggle svg:last-child {
+  transition: rotate var(--fast);
+}
+.batchTrack {
+  height: var(--space-3);
+  background: var(--soft);
+  border-radius: var(--s2);
+  margin: 0 0 var(--space-10);
+}
+.batchTrack div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width var(--panel-time);
+}
+.batchItems {
+  max-height: var(--task-list);
+  overflow: auto;
+}
+.batchRow {
+  border-top: var(--edge);
+  padding: var(--space-9) 0;
+}
+.batchRow small {
+  flex-shrink: 0;
+  font-size: var(--xs);
+  gap: var(--s1);
+}
+.batchRow .error,
+.retryBatch {
+  color: var(--focus-ink);
+}
+.batchRow .done svg {
+  color: var(--success);
+}
+@media (max-width: 760px) {
+  :root .batchBox {
+    font-size: var(--xs);
+    padding: 0 var(--space-9);
+  }
+  .batchHead,
+  .batchToggle {
+    gap: var(--space-5);
+  }
+}
+:root .miniReceipt {
+  border-radius: var(--s6);
+  box-shadow: var(--notice-shadow);
+  gap: var(--space-10);
+  padding: var(--space-7) var(--s3) var(--space-7) var(--s4);
+}
+:root .miniReceipt button {
+  min-height: calc(7.5 * var(--s1));
+  min-width: calc(6.75 * var(--s1));
+}
+:root .miniReceipt button:first-of-type:not(:only-of-type) {
+  color: color-mix(in srgb, var(--accent) 56%, var(--surface));
+}
+.inlineIssue {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--mini-action);
+  font-size: var(--sm);
+  padding: var(--s2) var(--s3);
+  color: var(--focus-ink);
+  background: var(--tint);
+  border-radius: var(--space-11);
+  animation: settle var(--feedback-time) ease-out;
+}

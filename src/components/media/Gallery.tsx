@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { X, ChevronLeft, ChevronRight, Download, Maximize2 } from 'lucide-react';
+import Lightbox from './Lightbox';
+import { useLayoutEffect, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import type { Media } from '@/types';
 import Asset from './Asset';
 import { source } from './files';
@@ -15,29 +16,38 @@ export default function Gallery({
 }) {
   const [index, set] = useState(initial),
     [full, expand] = useState(!!exit),
-    [zoom, fill] = useState(false),
-    start = useRef([0, 0]),
-    timer = useRef(0);
+    start = useRef([0, 0]);
+  const [direction, slide] = useState(1);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
+  useLayoutEffect(() => {
+    if (!full && returning.current) {
+      returning.current = false;
+      trigger.current?.focus({ preventScroll: true });
+    }
+  }, [full]);
   function change(by: number) {
-    set((index + by + items.length) % items.length);
-    fill(false);
+    slide(by);
+    set((n) => (n + by + items.length) % items.length);
   }
   function close() {
     if (exit) exit();
     else {
+      returning.current = true;
       expand(false);
-      fill(false);
     }
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]') || (!full && document.querySelector('.fullview'))) return;
+      if (
+        full ||
+        document.querySelector('.viewer') ||
+        (e.target as Element)?.closest?.('input,textarea,select,[contenteditable]')
+      )
+        return;
+      if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowLeft') change(-1);
       if (e.key === 'ArrowRight') change(1);
-      if (e.key === 'Escape' && full) {
-        e.stopImmediatePropagation();
-        close();
-      }
     }
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
@@ -49,37 +59,48 @@ export default function Gallery({
     a.click();
   }
   if (!items[index]) return null;
+  if (full)
+    return (
+      <Lightbox
+        items={items}
+        index={index}
+        select={(n) => {
+          slide(n > index ? 1 : -1);
+          set(n);
+        }}
+        close={close}
+        download={download}
+        direction={direction}
+      />
+    );
   return (
     <div className="viewGallery contents">
       <div
-        className={'gallery ' + (full ? 'fullview' : '')}
+        style={{ '--slide-x': 14 * direction + 'px' } as React.CSSProperties}
+        className="gallery"
         onTouchStart={(e) => (start.current = [e.touches[0].clientX, e.touches[0].clientY])}
         onTouchEnd={(e) => {
           const dx = e.changedTouches[0].clientX - start.current[0],
             dy = e.changedTouches[0].clientY - start.current[1];
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) && items.length > 1) change(dx > 0 ? -1 : 1);
-          else if (full && Math.max(Math.abs(dx), Math.abs(dy)) > 60) close();
         }}
       >
         {items[index].video ? (
           <Asset media={items[index]} fit controls />
         ) : (
           <button
+            ref={trigger}
             className="photo"
+            onLoadCapture={(e) => {
+              const image = e.target as HTMLImageElement;
+              const stage = e.currentTarget.closest('.stage') as HTMLElement;
+              if (stage && image.naturalWidth)
+                stage.style.setProperty('--intrinsic', String(image.naturalWidth / image.naturalHeight));
+            }}
             aria-label="预览图片"
-            onClick={() => {
-              if (!full) expand(true);
-              else {
-                clearTimeout(timer.current);
-                timer.current = window.setTimeout(close, 260);
-              }
-            }}
-            onDoubleClick={() => {
-              clearTimeout(timer.current);
-              fill(!zoom);
-            }}
+            onClick={() => expand(true)}
           >
-            <Asset media={items[index]} fit={!zoom} />
+            <Asset key={index} media={items[index]} fit />
           </button>
         )}
         {items.length > 1 && (
@@ -90,36 +111,15 @@ export default function Gallery({
             <button className="icon next" aria-label="下一张" onClick={() => change(1)}>
               <ChevronRight />
             </button>
-            <span className="counter">
+            <span key={index} className="counter" aria-live="polite">
               {index + 1} / {items.length}
             </span>
           </>
         )}
-        {full ? (
-          <>
-            <button className="icon close" aria-label="退出预览" onClick={close}>
-              <X />
-            </button>
-            <button className="icon download" aria-label="下载" onClick={() => download(index)}>
-              <Download />
-            </button>
-            {items.length > 1 && (
-              <button
-                className="all"
-                onClick={async () => {
-                  for (let i = 0; i < items.length; i++) await download(i);
-                }}
-              >
-                下载全部
-              </button>
-            )}
-          </>
-        ) : (
-          items[index].video && (
-            <button className="icon download" aria-label="全屏" onClick={() => expand(true)}>
-              <Maximize2 />
-            </button>
-          )
+        {items[index].video && (
+          <button ref={trigger} className="icon download" aria-label="全屏" onClick={() => expand(true)}>
+            <Maximize2 />
+          </button>
         )}
       </div>
     </div>

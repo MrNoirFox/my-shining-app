@@ -28,3 +28,5 @@
 候选基线在 帖子点赞详情（`/tests?tab=regression&object=card&detail=scenario.home.like`）。人工核对本批首页图后才可点击批准，或运行 `npm run approve -- home.like --human-approved`，然后重新全量执行。场景图只帮助定位。不要并发启动 CLI 和页面执行，它们共用当前批次文件。
 
 详见[验收记录](../../acceptance.md)和[工作台结构](../lab/index.md)。
+
+交互反馈回归见 detail.zoom、detail.touch、detail.undo。后端场景 server.connection 检查连接与刷新恢复，server.reaction 检查点赞回退、重试和撤销，server.feedback 在服务端处理评论后主动丢弃响应并核对重试标识及数据库结果，server.editing 验证保存途中继续输入，server.batch 验证只重试失败项。故障注入在各用例独立的浏览器页面内完成。

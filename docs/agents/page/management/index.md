@@ -13,3 +13,5 @@ src/page/management/components/Groups.tsx 同步分区引用和部门徽章。Si
 处理举报后对应内容退出公开列表，并写入归档。公告和审核结果写入通知中心。
 
 服务端按账号检查权限，删除内容以 removed 标记留档，封禁撤销现有会话。server.moderate、server.ban、server.roles、server.group、server.site 覆盖管理操作，见[服务端](../../server/index.md)。
+
+权限管理的选择数、确认和结果明细见 Manage.tsx 与公共 Batch 组件。一次 ChangeRoles 请求提交整批账号，明细统一反映该次请求的结果。失败保留选择并允许再次确认。检查 management.grant 与 server.roles。

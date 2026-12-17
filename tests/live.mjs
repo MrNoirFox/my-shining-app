@@ -49,6 +49,144 @@ export const liveTests = {
     await sign(p, me);
     expect((await state(p)).me).toBe(me);
   },
+  'server.feedback': async ({ p, goto }) => {
+    await sign(p, 1);
+    const { id } = await api(p, 'Publish', { ...article, title: '评论回执测试' });
+    await goto('/post/' + id);
+    const keys = [];
+    await p.route('**/shining.v1.Community/Comment', async (route) => {
+      keys.push(route.request().headers()['x-request-id']);
+      if (keys.length > 1) return route.continue();
+      const response = await route.fetch();
+      expect(response.ok()).toBe(true);
+      await route.abort('failed');
+    });
+    await click(p, '评论');
+    const input = p.locator('.commentComposer textarea');
+    const body = '只出现一条评论';
+    await input.fill(body);
+    await input.press('Control+Enter');
+    await expect(p.locator('.commentComposer [role=alert]')).toContainText('发送结果待确认');
+    await expect(input).toHaveValue(body);
+    await click(p, '重新发送');
+    await expect(input).toHaveCount(0);
+    expect(keys[0]).toBeTruthy();
+    expect(keys).toEqual([keys[0], keys[0]]);
+    await expect(p.locator('.reply p').filter({ hasText: body })).toHaveCount(1);
+    const post = (await state(p)).posts.find((t) => t.id === id);
+    expect(post.comments.map((c) => c.body)).toEqual([body]);
+    await api(p, 'Delete', { id, kind: 'post' });
+  },
+  'server.editing': async ({ p }) => {
+    await login(p, 1);
+    await click(p, '发布');
+    const title = p.getByPlaceholder('填写标题');
+    await title.fill('第一版');
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await p.route(
+      '**/shining.v1.Community/Draft',
+      async (route) => {
+        await gate;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    try {
+      await click(p, '保存');
+      await expect(p.locator('.draftLine')).toContainText('正在保存');
+      await title.fill('第二版');
+    } finally {
+      release();
+    }
+    await expect(p.locator('.draftLine')).toContainText('有未保存的修改');
+    await expect(title).toHaveValue('第二版');
+    expect((await state(p)).drafts[0].title).toBe('第一版');
+    await click(p, '保存');
+    await expect(p.locator('.draftLine')).toContainText('草稿已保存');
+    await p.reload();
+    await expect(title).toHaveValue('第二版');
+    await api(p, 'Delete', { id: 0, kind: 'draft' });
+  },
+  'server.connection': async ({ p }) => {
+    const fail = (route) => route.fulfill({ status: 503, json: { message: '暂时不可用' } });
+    await p.route('**/shining.v1.Community/Snapshot', fail);
+    await p.reload();
+    await expect(p.getByRole('alert')).toContainText('暂时无法连接到社区');
+    await p.unroute('**/shining.v1.Community/Snapshot', fail);
+    const feed = '**/shining.v1.Community/Feed';
+    let resume;
+    const gate = new Promise((resolve) => {
+      resume = resolve;
+    });
+    const hold = async (route) => {
+      await gate;
+      await route.continue().catch(() => {});
+    };
+    await p.route(feed, hold);
+    try {
+      await click(p, '重新连接');
+      await expect(p.getByLabel('加载作品中')).toBeVisible();
+    } finally {
+      resume();
+    }
+    const first = p.locator('article .title').first();
+    await expect(first).toBeVisible();
+    const title = await first.textContent();
+    await p.unroute(feed, hold);
+    await p.route(feed, fail);
+    await click(p, '综合');
+    await expect(p.getByRole('alert')).toContainText('刷新失败');
+    await expect(first).toHaveText(title);
+    await p.unroute(feed, fail);
+    await click(p, '重新加载');
+    await expect(p.locator('.resultHint')).toContainText('篇作品');
+    await expect(first).toHaveText(title);
+  },
+  'server.reaction': async ({ p, goto }) => {
+    await sign(p, 1);
+    const { id } = await api(p, 'Publish', { ...article, title: '回退验收' });
+    await goto('/post/' + id);
+    const like = p.locator('.actions .pulseTarget').first();
+    const likes = async () => (await state(p)).posts.find((t) => t.id === id).likes;
+    await p.route(
+      '**/shining.v1.Community/React',
+      (route) => route.fulfill({ status: 400, json: { message: '暂时无法点赞' } }),
+      { times: 1 },
+    );
+    await like.click();
+    await expect(p.locator('.miniReceipt')).toContainText('暂时无法点赞');
+    await expect(like).toHaveAttribute('aria-pressed', 'false');
+    await expect(like.locator('.actionCount')).toHaveText('0');
+    expect(await likes()).toBe(0);
+    await click(p, '重试');
+    await expect(p.locator('.miniReceipt')).toContainText('已点赞');
+    expect(await likes()).toBe(1);
+    await click(p, '撤销');
+    await expect(p.locator('.miniReceipt')).toContainText('已取消点赞');
+    expect(await likes()).toBe(0);
+    await api(p, 'Delete', { id, kind: 'post' });
+  },
+  'server.batch': async ({ p }) => {
+    await login(p, 1);
+    await click(p, '发布');
+    let count = 0;
+    await p.route('**/api/uploads/**', (route) =>
+      ++count === 1 ? route.fulfill({ status: 400, body: '素材上传被拒绝' }) : route.continue(),
+    );
+    await p.getByLabel('添加素材').setInputFiles(['static/images/1.webp', 'static/images/2.webp']);
+    await expect(p.locator('.batchBox')).toContainText('1 项失败');
+    const imgs = p.locator('.media img');
+    await expect(imgs).toHaveCount(1);
+    const second = await imgs.first().getAttribute('src');
+    await click(p, '重试');
+    await expect(p.locator('.batchBox')).toContainText('已完成');
+    await expect(imgs).toHaveCount(2);
+    await expect(imgs.last()).toHaveAttribute('src', second);
+    expect(count).toBe(3);
+  },
   'server.publish': async ({ p }) => {
     await login(p, 1);
     await click(p, '发布');

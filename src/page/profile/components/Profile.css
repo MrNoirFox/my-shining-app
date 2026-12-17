@@ -107,3 +107,153 @@
     }
   }
 }
+
+:root .viewProfile .tabs .current {
+  background: var(--tint);
+  color: var(--focus-ink);
+}
+:root .viewProfile .tabs .tabTotal {
+  color: inherit;
+  opacity: 0.78;
+  font-size: var(--xs);
+}
+:root .viewProfile .tabs .tab {
+  gap: var(--space-6);
+}
+:root .viewProfile .tabs {
+  gap: var(--s2);
+}
+:root .viewProfile .bio .copy {
+  line-height: 1.7;
+}
+:root .viewProfile .profile {
+  position: relative;
+  padding-block: var(--space-28);
+  gap: calc(6.25 * var(--s1));
+}
+:root .viewProfile .stats button {
+  gap: var(--space-6);
+  min-height: var(--s8);
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--s2);
+}
+:root .viewProfile .stats button:hover {
+  color: var(--focus-ink);
+  background: var(--soft);
+}
+:root .viewProfile .options .popup {
+  border-radius: calc(3.75 * var(--s1));
+  padding: var(--space-6);
+  border: var(--soft-border);
+  box-shadow: var(--float);
+}
+:root .viewProfile .profile .avatarAction {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  cursor: pointer;
+  padding: var(--s1) var(--space-9);
+  border-radius: calc(4.25 * var(--s1));
+  border: var(--edge);
+  width: max-content;
+  line-height: 1.55;
+  font-size: var(--xs);
+}
+:root .viewProfile .profile .avatarAction:hover {
+  background: var(--soft);
+}
+:root .viewProfile .profile .portrait {
+  box-shadow: 0 0 0 var(--hairline) var(--line-soft);
+}
+:root .viewProfile .profile .bio {
+  gap: var(--space-5);
+}
+:root .viewProfile .profile .bio > p {
+  font-size: var(--body-small);
+  line-height: 1.75;
+  color: var(--ink);
+  margin-top: var(--s1);
+}
+:root .viewProfile .profile > .options > .icon {
+  background: var(--soft);
+  min-height: var(--space-36);
+  height: var(--space-36);
+  width: var(--space-36);
+  padding: 0;
+}
+:root .viewProfile .tabs {
+  border-top: var(--soft-border);
+  padding-block: var(--space-14);
+}
+:root .viewProfile .profile .options .icon svg {
+  width: var(--s5);
+}
+@media (max-width: 1040px) {
+  :root .viewProfile .profile {
+    padding: var(--s5) var(--s1) calc(5.75 * var(--s1));
+    gap: var(--space-14);
+  }
+  :root .viewProfile .profile[data-me='true'] > .options {
+    position: absolute;
+    top: var(--space-14);
+    right: var(--space-2);
+  }
+  :root .viewProfile .profile .bio {
+    min-width: 0;
+  }
+  :root .viewProfile .profile[data-me='true'] .bio > .row:first-child {
+    padding-right: calc(9.75 * var(--s1));
+  }
+  :root .viewProfile .profile .bio h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+  }
+  :root .viewProfile .profile .bio .avatarAction {
+    position: absolute;
+    left: calc(13.25 * var(--s1));
+    top: var(--detail-inset);
+    width: calc(7.5 * var(--s1));
+    height: calc(7.5 * var(--s1));
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: var(--surface);
+    box-shadow: var(--avatar-shadow);
+  }
+  :root .viewProfile .avatarAction span {
+    display: none;
+  }
+  :root .viewProfile .stats {
+    gap: var(--space-10);
+    justify-content: flex-start;
+    margin: 0;
+  }
+  :root .viewProfile .stats button {
+    font-size: var(--xs);
+    gap: var(--s1);
+    padding: 0;
+  }
+  :root .viewProfile .stats b {
+    font-size: var(--base);
+    font-weight: 600;
+  }
+  :root .viewProfile .options {
+    z-index: 12;
+  }
+  :root .viewProfile .bio > .row .tags {
+    flex: 1;
+  }
+}
+@media (max-width: 371px) {
+  :root .viewProfile .stats {
+    gap: var(--space-6);
+  }
+  :root .viewProfile .stats button {
+    gap: var(--space-3);
+  }
+  :root .viewProfile .stats b {
+    font-size: var(--sm);
+  }
+}

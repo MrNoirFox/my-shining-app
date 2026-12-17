@@ -297,20 +297,20 @@
     <output aria-live="polite"></output>
     <script>
       const defs = {
-        颜色: 'accent 品牌红|accent-hover 品牌悬停|tint 浅色强调|link 文字链接|surface 页面背景|soft 次级背景|hover 悬停背景|surface-faint 微弱底色|ink 正文|secondary 次要文字|muted 辅助文字|subtle 占位文字|on-accent 强调底文字|line 分隔线|bubble 聊天气泡|cinema 媒体背景|shade 蒙层|shade-control 控件蒙层|highlight 高亮|success 成功|info 信息|color-chat 私信|color-comment 评论|color-social 赞和收藏|color-fans 新增关注|color-news 系统通知|hero-shade 官网渐变',
+        颜色: 'accent 品牌红|accent-hover 品牌悬停|tint 浅色强调|link 文字链接|surface 页面背景|soft 次级背景|hover 悬停背景|surface-faint 微弱底色|ink 正文|secondary 次要文字|muted 辅助文字|subtle 占位文字|on-accent 强调底文字|line 分隔线|bubble 聊天气泡|cinema 媒体背景|shade 蒙层|shade-control 控件蒙层|highlight 高亮|success 成功|info 信息|color-chat 私信|color-comment 评论|color-social 赞和收藏|color-fans 新增关注|color-news 系统通知|hero-shade 官网渐变|line-soft 浅分隔线|dark-glass 图片控件背景|muted-fg 次要信息|subtle-ui 输入底色|focus-ink 交互强调文字|panel-shade 评论遮罩|overlay-ink 缩略图遮罩|backdrop 看图背景|edge-shade 图片边缘遮罩|glass-control 图片工具底色|glass-line 玻璃描边|glass-hover 图片工具悬停|glass-accent 图片工具强调色',
         文字排版:
-          'font 字体栈|compact 角标|xs 注释|sm 辅助信息|base 正文|md 导航|lg 小标题|xl 标题|hero-size 官网大标题|bold 强调字重|normal 正文行高|tight 紧凑行高',
+          'font 字体栈|compact 角标|xs 注释|sm 辅助信息|base 正文|md 导航|lg 小标题|xl 标题|hero-size 官网大标题|bold 强调字重|normal 正文行高|tight 紧凑行高|side-title 卡片标题|body-small 紧凑正文|heading-sm 对话框标题|detail-title 详情标题|micro 小角标',
         间距:
           [1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20].map((n) => 's' + n + ' 间距×' + n).join('|') +
-          '|gap 瀑布流间距|gutter 页面边距|profile-gap 个人信息间距|section-gap 官网分区间距|side-inset 导航内边距',
+          '|gap 瀑布流间距|gutter 页面边距|profile-gap 个人信息间距|section-gap 官网分区间距|side-inset 导航内边距|card-gap 卡片内边距|space-2 间距2|space-3 间距3|space-5 间距5|space-6 间距6|space-7 间距7|space-9 间距9|space-10 间距10|space-11 间距11|space-13 间距13|space-14 间距14|space-18 间距18|space-22 间距22|space-28 间距28|space-36 间距36|space-42 间距42|space-44 间距44',
         圆角与边框:
-          'popup-edge 菜单圆角|sm-radius 小圆角|radius 卡片圆角|rounded-field 表单圆角|panel 面板圆角|round 胶囊圆角|edge 细边框|hairline 分隔线宽|ring-width 圆环粗细',
+          'popup-edge 菜单圆角|sm-radius 小圆角|radius 卡片圆角|rounded-field 表单圆角|panel 面板圆角|round 胶囊圆角|edge 细边框|hairline 分隔线宽|ring-width 圆环粗细|soft-border 浅边框',
         阴影与层级:
-          'card-shadow 卡片阴影|menu-shadow 菜单阴影|float 悬浮阴影|focus 焦点光环|sticky 吸顶层|float-layer 悬浮层|overlay 遮罩层',
+          'card-shadow 卡片阴影|menu-shadow 菜单阴影|float 悬浮阴影|focus 焦点光环|sticky 吸顶层|float-layer 悬浮层|overlay 遮罩层|raised 卡片浅阴影|lift 卡片悬停|popup-shadow 操作菜单|tile-shadow 作品卡片|dialog-shadow 评论面板|notice-shadow 操作提示|chip-shadow 标识|avatar-shadow 头像操作|image-text 图片文字',
         布局尺寸:
-          'max 页面最大宽度|rail 侧边栏|top 顶栏高度|bar 底栏高度|search 搜索框|dialog 对话框|small-dialog 小对话框|drawer 抽屉宽度|popup 弹出菜单|brand-width 标志宽度|avatar 头像|portrait 个人头像|dot 红点|chat-list 会话列表宽度|chat-height 对话高度|chat-input 消息输入区|chat-size 会话头像|chat-badge 消息角标|thumbnail 缩略图|cover-width 封面|editor-height 正文编辑区|crop-width 裁剪区|admin-width 管理面板|field-width 表单宽度|bio-width 个人简介|hero-logo 官网标志|site-width 官网内容|site-photo 官网配图|storage-size 存储图表|notice-height 通知高度|footer-height 操作栏高度|flow-height 内容区高度|pill-min 按钮最小宽度|video-icon 视频图标',
+          'max 页面最大宽度|rail 侧边栏|top 顶栏高度|bar 底栏高度|search 搜索框|dialog 对话框|small-dialog 小对话框|drawer 抽屉宽度|popup 弹出菜单|brand-width 标志宽度|avatar 头像|portrait 个人头像|dot 红点|chat-list 会话列表宽度|chat-height 对话高度|chat-input 消息输入区|chat-size 会话头像|chat-badge 消息角标|thumbnail 缩略图|cover-width 封面|editor-height 正文编辑区|crop-width 裁剪区|admin-width 管理面板|field-width 表单宽度|bio-width 个人简介|hero-logo 官网标志|site-width 官网内容|site-photo 官网配图|storage-size 存储图表|notice-height 通知高度|footer-height 操作栏高度|flow-height 内容区高度|pill-min 按钮最小宽度|video-icon 视频图标|intrinsic 图片宽高比|mini-action 紧凑按钮|tool-height 工具栏高度|thumb-small 小缩略图|detail-inset 详情操作区|composer-min 输入区最小高度|receipt-offset 操作提示底距|comment-min 评论框最小高度|text-limit 摘要上限|suggestions 候选用户列表|task-list 任务列表高度|image-min 图片最小高度|filter-width 筛选面板宽度|comment-width 评论面板宽度',
         动效与状态:
-          'speed 通用过渡|site-duration 官网过渡|fast 快速过渡|press 按压缩放|zoom 悬停放大|disabled 禁用透明度|percent 存储占比|hero-filter 官网标志滤镜',
+          'speed 通用过渡|site-duration 官网过渡|fast 快速过渡|press 按压缩放|zoom 悬停放大|disabled 禁用透明度|percent 存储占比|hero-filter 官网标志滤镜|image-shift 图片切换位移|slide-x 翻页位移|ease 进入曲线|tap-time 按下|feedback-time 反馈|panel-time 面板|slide-time 滑入|lift-time 悬停|beat-time 点赞|spin-time 等待旋转|skeleton-time 骨架加载|flash-time 新评论高亮',
       };
       document.querySelector('header img').src =
         location.protocol === 'file:' ? './static/brand/rectangle-logo.png' : '/brand/rectangle-logo.png';

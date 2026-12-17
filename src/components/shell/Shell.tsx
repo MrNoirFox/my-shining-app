@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import {
   House,
+  Search,
   MessageCircle,
   SquarePen,
   ShieldCheck,
@@ -78,6 +79,7 @@ export default function Shell({ section, children }: { section: string; children
             <img src="/brand/rectangle-logo.png" alt="Shining!" />
           </button>
           <div className="search rel row">
+            <Search size={17} aria-hidden />
             <input
               ref={search}
               maxLength={1000}
@@ -95,7 +97,7 @@ export default function Shell({ section, children }: { section: string; children
               onFocus={() => focus(true)}
               onBlur={() => focus(false)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') submit();
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
               }}
             />
             {s.query && (
@@ -174,7 +176,9 @@ export default function Shell({ section, children }: { section: string; children
                 )}
                 {key === 'profile' && !db.logged ? '登录' : label}
                 {key === 'notification' && db.logged && unread > 0 ? (
-                  <span className="badge">{unread > 99 ? '99+' : unread}</span>
+                  <span key={unread} className="badge">
+                    {unread > 99 ? '99+' : unread}
+                  </span>
                 ) : key === 'management' &&
                   ((db.settings.举报受理 && db.reports.some((r) => r.status === '待处理')) ||
                     (db.settings.身份认证 && db.applications.some((a) => a.status === '待处理'))) ? (

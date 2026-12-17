@@ -1,5 +1,7 @@
+import { Batch, type Entry } from '@/components/feedback';
+
 import { useState } from 'react';
-import { useDB, update, person, nameOf, toast, go, ask, live, commit, type Data } from '@/store';
+import { useDB, update, person, nameOf, toast, go, ask, live, commit, submit, type Data } from '@/store';
 import { Modal, User } from '@/components/shared';
 import { Asset, Gallery } from '@/components/media';
 import type { Report, Role, Media } from '@/types';
@@ -26,6 +28,29 @@ export default function Manage() {
     [note, write] = useState(''),
     [preview, view] = useState<Media[]>([]),
     [reject, denyId] = useState<number>();
+  const [changes, setChanges] = useState<Entry[]>([]);
+  const busy = changes.some((c) => c.state === 'busy');
+  function confirmRoles() {
+    if (!selected.length || busy) return;
+    const summary = selected.map((id) => ({ label: nameOf(id) + ' → ' + role, state: 'busy' }) as Entry);
+    ask('确认将选中的 ' + selected.length + ' 位用户设为' + role + '？', async () => {
+      setChanges(summary);
+      const result = live ? await submit('ChangeRoles', { users: selected, role }) : { ok: true as const };
+      const ok = result.ok;
+      if (!live)
+        update((d) => {
+          for (const p of d.people) if (selected.includes(p.id)) p.role = role;
+        });
+      setChanges(
+        summary.map((e) => ({
+          ...e,
+          state: ok ? 'done' : 'error',
+          message: result.ok ? '已更新' : result.uncertain ? '结果待确认' : result.error,
+        })),
+      );
+      if (ok) select([]);
+    });
+  }
   const tabs = [
     '举报管理',
     ...(person(db.me).role === '超级管理员' ? ['权限管理'] : []),
@@ -250,30 +275,28 @@ export default function Manage() {
               value={query}
               onChange={(e) => search(e.target.value)}
             />
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+            <select
+              value={role}
+              disabled={busy}
+              onChange={(e) => {
+                setRole(e.target.value as Role);
+                setChanges([]);
+              }}
+            >
               <option>超级管理员</option>
               <option>管理员</option>
               <option>社团成员</option>
             </select>
             <button
-              className="primary"
-              disabled={!selected.length}
-              onClick={() =>
-                ask('确认将选中的 ' + selected.length + ' 位用户设为' + role + '？', async () => {
-                  if (live) {
-                    if (!(await commit('ChangeRoles', { users: selected, role }))) return;
-                  } else
-                    update((d) => {
-                      selected.forEach((k) => (d.people[k].role = role));
-                    });
-                  select([]);
-                  toast('权限已更新');
-                })
-              }
+              className="primary roleSubmit"
+              aria-label="批量变更"
+              disabled={!selected.length || busy}
+              onClick={confirmRoles}
             >
-              批量变更
+              {busy ? '变更中…' : selected.length ? '批量变更 · ' + selected.length + ' 人' : '批量变更'}
             </button>
           </div>
+          <Batch roles entries={changes} close={() => setChanges([])} retry={confirmRoles} />
           {db.people
             .filter((p) => match(p.qq + nameOf(p.id), query))
             .map((p) => (
@@ -281,11 +304,12 @@ export default function Manage() {
                 <input
                   type="checkbox"
                   aria-label={'选择' + p.name}
-                  disabled={p.id === db.me}
+                  disabled={busy || p.id === db.me}
                   checked={selected.includes(p.id)}
-                  onChange={(e) =>
-                    select(e.target.checked ? [...selected, p.id] : selected.filter((x) => x !== p.id))
-                  }
+                  onChange={(e) => {
+                    setChanges([]);
+                    select(e.target.checked ? [...selected, p.id] : selected.filter((x) => x !== p.id));
+                  }}
                 />
                 <User id={p.id} info={'QQ ' + p.qq} />
                 <b>{p.role}</b>
