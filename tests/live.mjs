@@ -129,6 +129,8 @@ export const liveTests = {
     try {
       await click(p, '重新连接');
       await expect(p.getByLabel('加载作品中')).toBeVisible();
+      await expect(p.locator('.skCard').first()).toBeVisible();
+      await expect(p.locator('.viewHome')).not.toContainText(/正在查找作品|正在刷新|加载中|篇作品/);
     } finally {
       resume();
     }
@@ -136,14 +138,43 @@ export const liveTests = {
     await expect(first).toBeVisible();
     const title = await first.textContent();
     await p.unroute(feed, hold);
+    // Hold a tab change across the skeleton delay and inspect its very first render.
+    let releaseTab;
+    const tabGate = new Promise((resolve) => {
+      releaseTab = resolve;
+    });
+    const holdTab = async (route) => {
+      await tabGate;
+      await route.continue().catch(() => {});
+    };
+    await p.route(feed, holdTab);
+    try {
+      const kept = await p.getByRole('button', { name: '绘画', exact: true }).evaluate(async (tab) => {
+        const card = document.querySelector('article');
+        tab.click();
+        await Promise.resolve();
+        return card.isConnected && !document.querySelector('.skCard');
+      });
+      expect(kept).toBe(true);
+      await expect(p.locator('.skCard').first()).toBeVisible();
+    } finally {
+      releaseTab();
+    }
+    await expect(first).toBeVisible();
+    await p.unroute(feed, holdTab);
+    await click(p, '综合');
+    await expect(p.locator('.viewHome [aria-busy=true]')).toHaveCount(0);
+    await expect(first).toHaveText(title);
     await p.route(feed, fail);
     await click(p, '综合');
     await expect(p.getByRole('alert')).toContainText('刷新失败');
     await expect(first).toHaveText(title);
     await p.unroute(feed, fail);
     await click(p, '重新加载');
-    await expect(p.locator('.resultHint')).toContainText('篇作品');
+    await expect(p.getByRole('alert')).toHaveCount(0);
+    await expect(p.locator('.skCard')).toHaveCount(0);
     await expect(first).toHaveText(title);
+    await expect(p.locator('.viewHome')).not.toContainText(/\d+\s*篇作品/);
   },
   'server.reaction': async ({ p, goto }) => {
     await sign(p, 1);
@@ -151,13 +182,34 @@ export const liveTests = {
     await goto('/post/' + id);
     const like = p.locator('.actions .pulseTarget').first();
     const likes = async () => (await state(p)).posts.find((t) => t.id === id).likes;
+    const glyph = like.locator('.actionGlyph');
+    await expect(glyph.locator('.lucide-heart')).toBeVisible();
+    // Measure layout independently of the detail panel's opening transform.
+    const iconSize = () => glyph.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    const size = await iconSize();
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
     await p.route(
       '**/shining.v1.Community/React',
-      (route) => route.fulfill({ status: 400, json: { message: '暂时无法点赞' } }),
+      async (route) => {
+        await gate;
+        await route.fulfill({ status: 400, json: { message: '暂时无法点赞' } });
+      },
       { times: 1 },
     );
-    await like.click();
+    try {
+      await like.click();
+      await expect(glyph.locator('.markStatus.busy')).toBeVisible();
+      await expect(glyph.locator('.lucide-heart')).toHaveCount(0);
+      await expect(like.locator('svg')).toHaveCount(1);
+      expect(await iconSize()).toEqual(size);
+    } finally {
+      release();
+    }
     await expect(p.locator('.miniReceipt')).toContainText('暂时无法点赞');
+    await expect(glyph.locator('.lucide-heart')).toBeVisible();
     await expect(like).toHaveAttribute('aria-pressed', 'false');
     await expect(like.locator('.actionCount')).toHaveText('0');
     expect(await likes()).toBe(0);

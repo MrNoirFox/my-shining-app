@@ -1,5 +1,5 @@
 import './Lightbox.css';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import {
   X,
@@ -22,6 +22,7 @@ const middle = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2
 export default function Lightbox({
   items,
   index,
+  origin,
   select,
   close,
   download,
@@ -29,6 +30,7 @@ export default function Lightbox({
 }: {
   items: Media[];
   index: number;
+  origin: RefObject<HTMLButtonElement | null>;
   select: (n: number) => void;
   close: () => void;
   download: (n: number) => Promise<void>;
@@ -98,6 +100,18 @@ export default function Lightbox({
     const old = document.activeElement as HTMLElement,
       el = dialog.current!,
       root = document.getElementById('root')!;
+    const photo = origin.current?.querySelector('img');
+    const slide = el.querySelector<HTMLElement>('.viewerSlide');
+    if (slide && photo?.naturalWidth && viewport.current) {
+      const from = photo.getBoundingClientRect();
+      const to = viewport.current.getBoundingClientRect();
+      // Both images use object-fit: contain. Match their painted bounds, including letterboxing.
+      const fit = (box: DOMRect) =>
+        Math.min(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+      const x = from.left + from.width / 2 - to.left - to.width / 2;
+      const y = from.top + from.height / 2 - to.top - to.height / 2;
+      slide.style.setProperty('--image-from', `translate(${x}px, ${y}px) scale(${fit(from) / fit(to)})`);
+    }
     const inert = root.inert;
     root.inert = true;
     el.querySelector('button')?.focus({ preventScroll: true });

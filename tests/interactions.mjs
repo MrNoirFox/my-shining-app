@@ -92,11 +92,18 @@ export const interactions = {
   },
   'home.people': async ({ p, click, expect, check, args }) => {
     await click('用户');
+    await expect(p.locator('.userRow').first()).toBeVisible();
+    await expect(p.locator('.viewHome')).not.toContainText(/\d+\s*位用户/);
+    await expect(p.locator('.activeFilters')).toHaveCount(0);
     await search(p).fill(args.搜索);
     await expect(p.locator('.userRow')).toHaveCount(1);
     await expect(p.locator('.userRow')).toContainText('晴空汽水');
     await search(p).fill('4040404040');
     await check('没有找到相关用户');
+    await p.locator('.activeFilters button').click();
+    await expect(search(p)).toHaveValue('');
+    await expect(p.locator('.activeFilters')).toHaveCount(0);
+    await expect(p.locator('.userRow').first()).toBeVisible();
   },
   'home.fans': async ({ p, click, expect }) => {
     await click('用户');
@@ -108,8 +115,12 @@ export const interactions = {
   },
   'detail.zoom': async ({ p, goto, click, btn, expect }) => {
     await goto('/post/1');
+    const photo = await p.locator('.gallery .photo img').elementHandle();
+    await photo.evaluate((img) => img.decode());
     await click('预览图片');
     const stage = p.locator('.viewerStage');
+    expect(await photo.evaluate((img) => img.isConnected)).toBe(true);
+    await expect(stage.locator('.viewerSlide')).toHaveCSS('opacity', '1');
     await stage.locator('img').evaluate((img) => img.decode());
     await stage.dblclick();
     await expect(btn('还原大小')).toHaveText('250%');

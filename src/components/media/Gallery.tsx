@@ -17,7 +17,7 @@ export default function Gallery({
   const [index, set] = useState(initial),
     [full, expand] = useState(!!exit),
     start = useRef([0, 0]);
-  const [direction, slide] = useState(1);
+  const [direction, slide] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const returning = useRef(false);
   useLayoutEffect(() => {
@@ -34,6 +34,7 @@ export default function Gallery({
     if (exit) exit();
     else {
       returning.current = true;
+      slide(0);
       expand(false);
     }
   }
@@ -59,69 +60,75 @@ export default function Gallery({
     a.click();
   }
   if (!items[index]) return null;
-  if (full)
-    return (
-      <Lightbox
-        items={items}
-        index={index}
-        select={(n) => {
-          slide(n > index ? 1 : -1);
-          set(n);
-        }}
-        close={close}
-        download={download}
-        direction={direction}
-      />
-    );
+  const viewer = full && (
+    <Lightbox
+      items={items}
+      index={index}
+      origin={trigger}
+      select={(n) => {
+        slide(n > index ? 1 : -1);
+        set(n);
+      }}
+      close={close}
+      download={download}
+      direction={direction}
+    />
+  );
+  // Keep the inline photo mounted behind the viewer, but never play two videos.
+  if (exit) return viewer;
   return (
     <div className="viewGallery contents">
-      <div
-        style={{ '--slide-x': 14 * direction + 'px' } as React.CSSProperties}
-        className="gallery"
-        onTouchStart={(e) => (start.current = [e.touches[0].clientX, e.touches[0].clientY])}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - start.current[0],
-            dy = e.changedTouches[0].clientY - start.current[1];
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) && items.length > 1) change(dx > 0 ? -1 : 1);
-        }}
-      >
-        {items[index].video ? (
-          <Asset media={items[index]} fit controls />
-        ) : (
-          <button
-            ref={trigger}
-            className="photo"
-            onLoadCapture={(e) => {
-              const image = e.target as HTMLImageElement;
-              const stage = e.currentTarget.closest('.stage') as HTMLElement;
-              if (stage && image.naturalWidth)
-                stage.style.setProperty('--intrinsic', String(image.naturalWidth / image.naturalHeight));
-            }}
-            aria-label="预览图片"
-            onClick={() => expand(true)}
-          >
-            <Asset key={index} media={items[index]} fit />
-          </button>
-        )}
-        {items.length > 1 && (
-          <>
-            <button className="icon prev" aria-label="上一张" onClick={() => change(-1)}>
-              <ChevronLeft />
+      {(!full || !items[index].video) && (
+        <div
+          aria-hidden={full}
+          style={{ '--slide-x': 14 * (full ? 0 : direction) + 'px' } as React.CSSProperties}
+          className="gallery"
+          onTouchStart={(e) => (start.current = [e.touches[0].clientX, e.touches[0].clientY])}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - start.current[0],
+              dy = e.changedTouches[0].clientY - start.current[1];
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) && items.length > 1) change(dx > 0 ? -1 : 1);
+          }}
+        >
+          {items[index].video ? (
+            <Asset media={items[index]} fit controls />
+          ) : (
+            <button
+              ref={trigger}
+              className="photo"
+              onLoadCapture={(e) => {
+                const image = e.target as HTMLImageElement;
+                const stage = e.currentTarget.closest('.stage') as HTMLElement;
+                if (stage && image.naturalWidth)
+                  stage.style.setProperty('--intrinsic', String(image.naturalWidth / image.naturalHeight));
+              }}
+              aria-label={full ? undefined : '预览图片'}
+              onClick={() => expand(true)}
+            >
+              <Asset key={index} media={items[index]} fit />
             </button>
-            <button className="icon next" aria-label="下一张" onClick={() => change(1)}>
-              <ChevronRight />
+          )}
+          {!full && items.length > 1 && (
+            <>
+              <button className="icon prev" aria-label="上一张" onClick={() => change(-1)}>
+                <ChevronLeft />
+              </button>
+              <button className="icon next" aria-label="下一张" onClick={() => change(1)}>
+                <ChevronRight />
+              </button>
+              <span key={index} className="counter" aria-live="polite">
+                {index + 1} / {items.length}
+              </span>
+            </>
+          )}
+          {items[index].video && (
+            <button ref={trigger} className="icon download" aria-label="全屏" onClick={() => expand(true)}>
+              <Maximize2 />
             </button>
-            <span key={index} className="counter" aria-live="polite">
-              {index + 1} / {items.length}
-            </span>
-          </>
-        )}
-        {items[index].video && (
-          <button ref={trigger} className="icon download" aria-label="全屏" onClick={() => expand(true)}>
-            <Maximize2 />
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
+      {viewer}
     </div>
   );
 }

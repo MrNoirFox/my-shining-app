@@ -23,16 +23,6 @@
     scale: 1;
   }
 }
-@keyframes trail {
-  from {
-    opacity: 0.3;
-    translate: var(--s3) 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0;
-  }
-}
 @keyframes clickBeat {
   0% {
     scale: 0.72;
@@ -119,9 +109,6 @@
 .validation {
   animation: nudge var(--panel-time) ease-out;
 }
-:root .feedArrival {
-  animation: trail var(--slide-time) var(--ease);
-}
 @media (prefers-reduced-motion: reduce) {
   :root *,
   :root *:before,
@@ -141,11 +128,9 @@
 }
 @keyframes advance {
   from {
-    opacity: 0.3;
     translate: var(--slide-x, var(--s3)) 0;
   }
   to {
-    opacity: 1;
     translate: 0;
   }
 }
@@ -167,29 +152,6 @@
   to {
     opacity: 1;
     translate: 0 0;
-  }
-}
-@keyframes revealImage {
-  from {
-    opacity: 0;
-    translate: var(--image-shift, 0) 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0;
-  }
-}
-@keyframes loadLine {
-  from {
-    scale: 0 1;
-    translate: -60% 0;
-  }
-  50% {
-    scale: 0.55 1;
-  }
-  to {
-    scale: 0 1;
-    translate: 60% 0;
   }
 }
 :root {

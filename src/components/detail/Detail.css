@@ -244,8 +244,13 @@
     font-size: var(--sm);
   }
 }
+@keyframes openDetail {
+  from {
+    translate: 0 var(--space-6);
+  }
+}
 :root .viewDetail .overlay > section {
-  animation: unveil var(--slide-time) var(--ease);
+  animation: openDetail var(--panel-time) var(--ease);
 }
 :root .viewDetail .follow.isWaiting {
   font-size: var(--sm);

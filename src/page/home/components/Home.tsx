@@ -1,14 +1,15 @@
-import { Mark } from '@/components/feedback';
-import { CloudOff, SearchX, RefreshCw } from 'lucide-react';
+import { ChevronDown, CloudOff, SearchX, RefreshCw } from 'lucide-react';
 import { rpc } from '@/api/client';
 import { useState, useEffect, useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { useDB, useUI, ui, preferences, live, commit, allow, person, nameOf } from '@/store';
 import { fixed } from '@/constants';
 import { date, match } from '@/utils';
 import { Feed } from '@/components/feed';
 import { User } from '@/components/shared';
 import './Home.css';
+const searchDelay = 150;
+const skeletonDelay = 180;
+
 export default function Home() {
   const db = useDB(),
     { category, query, refresh } = useUI(),
@@ -24,61 +25,67 @@ export default function Home() {
     all = [...fixed, ...db.zones],
     tabs = [...db.order.filter((x) => all.includes(x)), ...all.filter((x) => !db.order.includes(x))];
   const signature = JSON.stringify([category, query, sort, start, finish, author]);
-  const [fetched, received] = useState(''),
-    [fetching, busy] = useState(false),
-    [failed, fail] = useState(false);
-  const lastRefresh = useRef(refresh),
-    lastSig = useRef('');
-  const changing = live && !users && signature !== fetched;
-  const [ids, setIds] = useState<number[]>([]);
+  const [feed, setFeed] = useState({ signature: '', refresh, ids: [] as number[] });
+  const [failure, setFailure] = useState('');
+  const requestKey = JSON.stringify([signature, refresh]);
+  const failed = live && !users && failure === requestKey;
+  const changing = signature !== feed.signature;
+  const loading = live && !users && !failed && (changing || refresh !== feed.refresh);
+  const [previousUsers, setPreviousUsers] = useState(users);
+  const [delayedRequest, setDelayedRequest] = useState('');
+  const initial = !feed.signature && !previousUsers;
+  const skeleton = loading && (initial || delayedRequest === requestKey);
+  const showUsers = users || (previousUsers && loading && !skeleton);
+  const debounce = query ? searchDelay : 0;
   useEffect(() => {
-    if (!live || users) {
-      fail(false);
-      busy(false);
+    if (!loading) {
+      setPreviousUsers(users);
+      setDelayedRequest('');
       return;
     }
-    if (lastSig.current !== signature || refresh !== lastRefresh.current) busy(true);
-    lastRefresh.current = refresh;
-    lastSig.current = signature;
-    fail(false);
+    if (initial) return;
+    // Keep the current cards in place through quick requests and the search debounce.
+    const timer = setTimeout(() => setDelayedRequest(requestKey), debounce + skeletonDelay);
+    return () => clearTimeout(timer);
+  }, [loading, requestKey, users, initial, debounce]);
+  const conditions = [
+    query ? '“' + query + '”' : '',
+    sort === '推荐' ? '' : sort,
+    start || finish ? (start || '不限') + ' 至 ' + (finish || '不限') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  useEffect(() => {
+    setFailure('');
+    if (!live || users) return;
     const controller = new AbortController();
-    const timer = setTimeout(
-      async () => {
-        try {
-          const request = {
-            keyword: query,
-            zone: category,
-            sort,
-            author: following && author > 0 ? author : 0,
-            start: start ? Date.parse(start + 'T00:00:00') : 0,
-            end: finish ? Date.parse(finish + 'T00:00:00') + 86400000 : 0,
-            limit: 100,
-          };
-          const result = new Set<number>();
-          let cursor: string | undefined;
-          do {
-            const page: { ids: number[]; cursor?: string } = await rpc(
-              'Feed',
-              { ...request, cursor },
-              controller.signal,
-            );
-            page.ids.forEach((id) => result.add(id));
-            cursor = page.cursor;
-          } while (cursor);
-          if (!controller.signal.aborted) {
-            setIds([...result]);
-            received(signature);
-            busy(false);
-          }
-        } catch {
-          if (!controller.signal.aborted) {
-            fail(true);
-            busy(false);
-          }
-        }
-      },
-      query ? 150 : 0,
-    );
+    const timer = setTimeout(async () => {
+      try {
+        const request = {
+          keyword: query,
+          zone: category,
+          sort,
+          author: following && author > 0 ? author : 0,
+          start: start ? Date.parse(start + 'T00:00:00') : 0,
+          end: finish ? Date.parse(finish + 'T00:00:00') + 86400000 : 0,
+          limit: 100,
+        };
+        const result = new Set<number>();
+        let cursor: string | undefined;
+        do {
+          const page: { ids: number[]; cursor?: string } = await rpc(
+            'Feed',
+            { ...request, cursor },
+            controller.signal,
+          );
+          page.ids.forEach((id) => result.add(id));
+          cursor = page.cursor;
+        } while (cursor);
+        if (!controller.signal.aborted) setFeed({ signature, refresh, ids: [...result] });
+      } catch {
+        if (!controller.signal.aborted) setFailure(requestKey);
+      }
+    }, debounce);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -86,7 +93,7 @@ export default function Home() {
   }, [db.posts, category, sort, query, start, finish, author, refresh]);
   const byId = new Map(db.posts.map((p) => [p.id, p]));
   const posts = live
-    ? ids.flatMap((id) => byId.get(id) ?? [])
+    ? feed.ids.flatMap((id) => byId.get(id) ?? [])
     : db.posts
         .filter(
           (p) =>
@@ -142,7 +149,7 @@ export default function Home() {
     window.scrollTo(0, 0);
   }
   return (
-    <div className="viewHome" data-refreshing={!changing && fetching}>
+    <div className="viewHome">
       <div className="categories between">
         <div className="strip grow" onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}>
           {tabs.map((tab) => (
@@ -241,41 +248,17 @@ export default function Home() {
           )}
         </div>
       </div>
-      {!failed && (
-        <div className="resultHint" role="status" aria-live="polite">
-          <span>
-            {users ? (
-              people.length + ' 位用户'
-            ) : fetching || changing ? (
-              <>
-                <Mark phase="busy" />
-                {changing ? '正在查找作品' : '正在刷新'}
-              </>
-            ) : (
-              posts.length + ' 篇作品'
-            )}
-          </span>
-          {(query || start || finish || sort !== '推荐') && (
-            <b className="clip">
-              {[
-                query ? '“' + query + '”' : '',
-                sort === '推荐' ? '' : sort,
-                start || finish ? (start || '不限') + ' 至 ' + (finish || '不限') : '',
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </b>
-          )}
-          {query || start || finish || sort !== '推荐' ? (
-            <button
-              onClick={() => {
-                reset();
-                ui({ query: '' });
-              }}
-            >
-              清除条件 ×
-            </button>
-          ) : null}
+      {conditions && (
+        <div className="activeFilters">
+          <span className="clip">{conditions}</span>
+          <button
+            onClick={() => {
+              reset();
+              ui({ query: '' });
+            }}
+          >
+            清除条件 ×
+          </button>
         </div>
       )}
       {following && (
@@ -309,12 +292,12 @@ export default function Home() {
           </button>
         </div>
       )}
-      {!failed && !changing && !(users ? people : posts).length ? (
-        <div className="nothingFound empty">
+      {!failed && !skeleton && !(showUsers ? people : posts).length ? (
+        <div className="nothingFound empty" inert={loading}>
           <span className="stateIcon">
             <SearchX size={28} />
           </span>
-          <b>{users ? '没有找到相关用户' : '没有找到相关内容'}</b>
+          <b>{showUsers ? '没有找到相关用户' : '没有找到相关内容'}</b>
           <small>
             {query
               ? '换个关键词，或试试其他分区'
@@ -332,19 +315,13 @@ export default function Home() {
             查看全部作品
           </button>
         </div>
-      ) : users ? (
-        people.length ? (
-          people.map((p) => (
-            <div className="userRow row" key={p.id}>
-              <User id={p.id} stats action />
-            </div>
-          ))
-        ) : (
-          <p className="empty">没有找到相关用户</p>
-        )
-      ) : changing ? (
-        !failed && <Feed posts={[]} loading />
-      ) : (
+      ) : showUsers ? (
+        people.map((p) => (
+          <div className="userRow row" key={p.id} inert={loading}>
+            <User id={p.id} stats action />
+          </div>
+        ))
+      ) : failed && changing ? null : (
         <div
           onTouchStart={(e) => (touch.current = [e.touches[0].clientX, e.touches[0].clientY])}
           onTouchEnd={(e) => {
@@ -355,8 +332,12 @@ export default function Home() {
             else if (dy > 110 && !scrollY) ui({ refresh: refresh + 1 });
           }}
         >
-          <div className="feedArrival" key={signature}>
-            <Feed posts={posts} />
+          <div aria-busy={loading} inert={loading && !skeleton}>
+            <Feed
+              key={live ? feed.signature : signature}
+              posts={skeleton && changing ? [] : posts}
+              loading={skeleton}
+            />
           </div>
         </div>
       )}

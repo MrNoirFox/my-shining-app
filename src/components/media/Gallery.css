@@ -13,6 +13,9 @@
     height: 100%;
     cursor: zoom-in;
   }
+  .gallery[aria-hidden='true'] .photo {
+    visibility: hidden;
+  }
   .gallery .icon,
   .counter {
     position: absolute;

@@ -32,17 +32,6 @@
 .markStatus.past {
   color: var(--success);
 }
-.awaitDot {
-  position: absolute;
-  right: calc(-1 * var(--space-3));
-  top: var(--hairline);
-  width: var(--space-7);
-  height: var(--space-7);
-  border-radius: 50%;
-  border: calc(1.5 * var(--hairline)) solid var(--accent);
-  border-top-color: transparent;
-  animation: turn var(--spin-time) linear infinite;
-}
 .miniReceipt {
   position: fixed;
   z-index: 54;
@@ -68,7 +57,7 @@
   gap: var(--s1);
   min-height: var(--s6);
 }
-:root .pulseTarget:is(.isWaiting, .isDone)[aria-pressed='true'] .actionGlyph:before {
+:root .pulseTarget.isDone[aria-pressed='true'] .actionGlyph:before {
   content: '';
   position: absolute;
   inset: 0;
@@ -78,7 +67,7 @@
   animation: inkRing var(--beat-time) ease-out;
 }
 
-:root .pulseTarget:is(.isWaiting, .isDone) .actionGlyph {
+:root .pulseTarget.isDone .actionGlyph svg {
   animation: clickBeat var(--beat-time) var(--ease);
 }
 @media (max-width: 760px) {

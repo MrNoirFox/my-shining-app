@@ -223,13 +223,6 @@
     right: auto;
   }
 }
-:root .viewFeed article:has(.isWaiting) {
-  border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
-}
-:root .viewFeed .pulseTarget .awaitDot {
-  top: var(--space-3);
-  right: calc(-1 * var(--space-2));
-}
 :root .viewFeed .by .pulseTarget {
   min-width: var(--thumb-small);
   padding-inline: var(--space-6);
@@ -320,8 +313,8 @@
   font-size: var(--xs);
   color: var(--secondary);
 }
-:root .viewFeed .end:before,
-:root .viewFeed .end:after {
+:root .viewFeed .end:not(:empty):before,
+:root .viewFeed .end:not(:empty):after {
   content: '';
   width: calc(6.5 * var(--s1));
   height: var(--hairline);
@@ -379,5 +372,47 @@
   }
   :root .viewFeed .title:hover {
     color: var(--ink);
+  }
+}
+
+@scope (.viewFeed) {
+  .skCard {
+    overflow: hidden;
+    border: var(--soft-border);
+    border-radius: var(--s4);
+    position: relative;
+    padding-bottom: calc(3.75 * var(--s1));
+    animation: breathe var(--skeleton-time) ease-in-out infinite;
+  }
+  .skCard:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 34%,
+      color-mix(in srgb, var(--surface) 58%, transparent) 50%,
+      transparent 65%
+    );
+    background-size: 260% 100%;
+    animation: skim var(--skeleton-time) ease infinite;
+  }
+  .skCard div,
+  .skCard span,
+  .skCard i {
+    display: block;
+    background: var(--soft);
+  }
+  .skCard span,
+  .skCard i {
+    height: var(--space-13);
+    width: 76%;
+    margin: var(--space-14) var(--s3) 0;
+    border-radius: var(--space-7);
+  }
+  .skCard i {
+    height: var(--space-11);
+    width: 40%;
+    margin-top: calc(3.75 * var(--s1));
   }
 }

@@ -72,7 +72,7 @@ export default function Feed({ posts, loading = false }: { posts: Post[]; loadin
     return () => r.disconnect();
   }, []);
   useEffect(() => {
-    if (!end.current || limit >= posts.length) return;
+    if (loading || !end.current || limit >= posts.length) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) more((n) => n + 12);
@@ -81,39 +81,41 @@ export default function Feed({ posts, loading = false }: { posts: Post[]; loadin
     );
     observer.observe(end.current);
     return () => observer.disconnect();
-  }, [posts.length, limit]);
+  }, [loading, posts.length, limit]);
   const n = width >= 960 ? 4 : width >= 675 ? 3 : 2,
     sizes = Array(n).fill(0),
     groups: Post[][] = sizes.map(() => []);
-  if (loading)
-    return (
-      <div className="viewFeed" aria-busy="true" aria-label="加载作品中">
-        <div ref={ref} className="feed">
-          {[
-            ['3/4', '1', '4/3'],
-            ['4/3', '1', '3/4'],
-            ['1', '3/4', '1'],
-            ['3/4', '1', '1'],
-          ]
-            .slice(0, n)
-            .map((col, i) => (
-              <div key={i} className="column shelf">
-                {col.map((ratio, j) => (
-                  <div className="skCard" key={j}>
-                    <div style={{ aspectRatio: ratio }} />
-                    <span />
-                    <i />
-                  </div>
-                ))}
-              </div>
-            ))}
-        </div>
-      </div>
-    );
   for (const p of posts.slice(0, limit)) {
     const i = sizes.indexOf(Math.min(...sizes));
     groups[i].push(p);
     sizes[i] += width / n / p.ratio + 90;
+  }
+  if (loading) {
+    const columns = posts.length
+      ? groups.map((group) => group.map((post) => post.ratio))
+      : [
+          [0.75, 1, 4 / 3],
+          [4 / 3, 1, 0.75],
+          [1, 0.75, 1],
+          [0.75, 1, 1],
+        ].slice(0, n);
+    return (
+      <div className="viewFeed" aria-busy="true" aria-label="加载作品中">
+        <div ref={ref} className="feed" aria-hidden="true">
+          {columns.map((ratios, i) => (
+            <div key={i} className="column">
+              {ratios.map((aspectRatio, j) => (
+                <div key={j} className="skCard">
+                  <div style={{ aspectRatio }} />
+                  <span />
+                  <i />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
   return (
     <div className="viewFeed">
@@ -128,7 +130,7 @@ export default function Feed({ posts, loading = false }: { posts: Post[]; loadin
       </div>
       {posts.length ? (
         <div className="center meta end" ref={end}>
-          {limit >= posts.length ? '已经到底了' : '加载中…'}
+          {limit >= posts.length && '已经到底了'}
         </div>
       ) : (
         <div className="empty">没有找到相关内容</div>

@@ -105,6 +105,7 @@ export function Toggle({
   const on = selected(kind, id),
     view = !follow && busy ? job.goal : on;
   const Icon = kind === 'favorite' ? Star : Heart;
+  const iconSize = small ? 15 : where ? 21 : 19;
   const label = labels[kind],
     value = n + Number(view) - Number(on);
   const status = error ? label + '失败，点此重试' : busy ? '正在' + (job.goal ? '' : '取消') + label : '';
@@ -130,13 +131,16 @@ export function Toggle({
         </>
       ) : (
         <>
-          <span className="actionGlyph" key={String(view)}>
-            <Icon size={small ? 15 : where ? 21 : 19} fill={view ? 'currentColor' : 'none'} />
+          <span className="actionGlyph">
+            {busy ? (
+              <Mark phase="busy" size={iconSize} />
+            ) : (
+              <Icon key={String(view)} size={iconSize} fill={view ? 'currentColor' : 'none'} />
+            )}
           </span>
           <span key={'n' + value} className="actionCount">
             {small && !value ? '赞' : where ? value : count(value)}
           </span>
-          {busy && <span className="awaitDot" />}
           {error && <span className="failDot">!</span>}
         </>
       )}

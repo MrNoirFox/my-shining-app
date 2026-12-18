@@ -92,25 +92,18 @@
 :root .viewHome .filter .tab svg {
   transition: rotate var(--feedback-time);
 }
-.resultHint,
-.resultHint span {
+.activeFilters {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-}
-.resultHint {
+  gap: var(--space-10);
   color: var(--secondary);
-  font-size: var(--xs);
-  min-height: calc(8.25 * var(--s1));
-  padding: 0 var(--space-6) var(--space-5);
-  gap: var(--space-14);
+  font-size: var(--sm);
+  padding: 0 var(--space-6) var(--space-10);
 }
-.resultHint span {
-  white-space: nowrap;
-}
-.resultHint button {
+.activeFilters button {
   color: var(--focus-ink);
   font-weight: 600;
+  min-height: var(--s8);
   margin-left: auto;
 }
 :root .viewHome .categories .tab.current {
@@ -129,21 +122,8 @@
   border-radius: var(--space-5);
   animation: growLine var(--panel-time) var(--ease);
 }
-@media (max-width: 760px) {
-  .resultHint {
-    min-height: calc(7.25 * var(--s1));
-  }
-}
-:root .resultHint {
-  gap: var(--space-10);
-}
-:root .resultHint b {
-  color: var(--secondary);
-  font-weight: 400;
-  min-width: 0;
-}
 :root .viewHome .categories {
-  padding: var(--space-10) 0 var(--space-5);
+  padding: var(--space-10) 0 var(--s4);
 }
 :root .viewHome .categories .tab {
   font-size: var(--base);
@@ -174,29 +154,6 @@
 :root .viewHome .categories .strip {
   scroll-padding-inline: var(--s3);
 }
-:root .viewHome .resultHint {
-  font-size: var(--xs);
-  min-height: var(--s8);
-  padding: var(--hairline) var(--space-6) var(--s2);
-  color: var(--secondary);
-}
-:root .resultHint button {
-  min-height: var(--s6);
-}
-:root .viewHome .categories:after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  height: var(--space-2);
-  left: 0;
-  right: 0;
-  background: transparent;
-  border-radius: var(--space-3);
-}
-:root .viewHome[data-refreshing='true'] .categories:after {
-  background: var(--accent);
-  animation: loadLine var(--skeleton-time) var(--ease) infinite;
-}
 :root .viewHome .filter .popup {
   border: var(--soft-border);
   border-radius: var(--s4);
@@ -224,50 +181,6 @@
   color: var(--on-accent);
   border-radius: var(--space-22);
   padding-inline: var(--s6);
-}
-.shelf {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-}
-.skCard {
-  overflow: hidden;
-  border: var(--soft-border);
-  border-radius: var(--s4);
-  position: relative;
-  padding-bottom: calc(3.75 * var(--s1));
-  animation: breathe var(--skeleton-time) ease-in-out infinite;
-}
-.skCard:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 34%,
-    color-mix(in srgb, var(--surface) 58%, transparent) 50%,
-    transparent 65%
-  );
-  background-size: 260% 100%;
-  animation: skim var(--skeleton-time) ease infinite;
-}
-.skCard div,
-.skCard span,
-.skCard i {
-  display: block;
-  background: var(--soft);
-}
-.skCard span,
-.skCard i {
-  height: var(--space-13);
-  width: 76%;
-  margin: var(--space-14) var(--s3) 0;
-  border-radius: var(--space-7);
-}
-.skCard i {
-  height: var(--space-11);
-  width: 40%;
-  margin-top: calc(3.75 * var(--s1));
 }
 .connectionPanel,
 .nothingFound.empty {
@@ -349,7 +262,7 @@
 }
 @media (max-width: 760px) {
   :root .viewHome .categories {
-    padding: 0 0 var(--s1);
+    padding: 0 0 var(--s3);
   }
   :root .viewHome .categories .tab {
     font-size: var(--body-small);
@@ -360,10 +273,6 @@
   }
   :root .viewHome .categories .filter > .tab {
     font-size: var(--sm);
-  }
-  :root .viewHome .resultHint {
-    min-height: calc(7.25 * var(--s1));
-    padding: var(--hairline) var(--space-3) var(--space-6);
   }
   :root .viewHome .filter .popup {
     padding: calc(3.75 * var(--s1));
